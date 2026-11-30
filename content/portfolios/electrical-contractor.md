@@ -10,6 +10,7 @@ stacks:
 role: Fullstack Desktop
 highlight: false
 project_type: Company
+company: 3pm-solution
 description: It is a product to record projects requested by their client and
   keep track of the progress. It also has an accounting and inventory management
   system to help control their expense and the products or tools that are being

@@ -12,6 +12,7 @@ stacks:
   - javascript
   - axios
 project_type: Company
+company: pt-sprint-asia-technology
 role: Frontend
 highlight: false
 description: It is a company profile site that is used to give information to

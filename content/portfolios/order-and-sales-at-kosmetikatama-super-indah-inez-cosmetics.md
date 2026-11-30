@@ -7,6 +7,7 @@ stacks:
   - visual-basic-net
   - ms-sql-server
 project_type: Company
+company: 3pm-solution
 role: Backend
 highlight: false
 description: Developing a web service to receive and store data on orders and

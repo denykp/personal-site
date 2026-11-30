@@ -1,28 +1,27 @@
 <script setup lang="ts">
 import useApiPublic from "~/composables/api/useApiPublic";
-import type { PortfolioData } from "~~/shared/types";
+import type { PortfolioData, StackData } from "~~/shared/types";
 
 interface CompanyExperience {
+  id: string;
   name: string;
   url: string;
   role: string;
   location: string;
   years: string;
   current?: boolean;
-  stacks: string[];
   description: string[];
-  relatedProjectIds: string[];
 }
 
 const listCompany: CompanyExperience[] = [
   {
+    id: "mekari-qontak",
     name: "Mekari Qontak",
     url: "https://qontak.com/",
     role: "Software Engineer",
     location: "Yogyakarta, Indonesia (Hybrid)",
     years: "Oct 2025 - Present",
     current: true,
-    stacks: ["Vue.js", "Nuxt.js", "TypeScript", "Pinia", "REST API Integration", "Tailwind CSS"],
     description: [
       "Contributed to the end-to-end feature development, system maintenance, and bug resolution for the Qontak Omnichannel Dashboard.",
       "Serve in a weekly on-call rotation to provide rapid technical support, handle live confirmations, and deploy urgent hotfixes, ensuring high system availability.",
@@ -30,82 +29,93 @@ const listCompany: CompanyExperience[] = [
       "Actively contributed to a major architectural migration from legacy Nuxt 2 to a modern Nuxt 4 ecosystem, driving a 40% improvement in the platform's Lighthouse performance score.",
       "Leverage AI-assisted development tools (Claude Code and GitHub Copilot) to accelerate feature delivery, optimize code quality, and maintain the Qontak Omnichannel Dashboard.",
     ],
-    relatedProjectIds: ["qontak-omnichannel-dashboard"],
   },
   {
+    id: "pt-kita-semua-satu",
     name: "PT Kita Semua Satu",
     url: "https://www.meda.technology/",
     role: "Frontend Developer",
     location: "Sleman, D.I Yogyakarta",
     years: "Dec 2024 - Jul 2025",
-    stacks: ["Vue.js", "Nuxt.js", "JavaScript", "TypeScript", "Tailwind CSS"],
     description: [
       "Maintained and enhanced 10+ dynamic components for tables and forms.",
       "Developed interfaces based on UI/UX team designs, resulting in a 15% improvement in user satisfaction.",
       "Collaborated with the backend team to optimize data structures and facilitate data integration, leading to a 20% reduction in data processing time.",
     ],
-    relatedProjectIds: [],
   },
   {
+    id: "pt-privy-identitas-digital",
     name: "PT Privy Identitas Digital",
     url: "https://privy.id/",
     role: "Frontend Engineer",
     location: "Sleman, D.I Yogyakarta",
     years: "Oct 2022 - Nov 2024",
-    stacks: ["Vue.js", "Nuxt.js", "JavaScript", "TypeScript", "Vuex"],
     description: [
       "Collaborated with the project team to develop applications for various companies, integrating Privy digital signatures for enterprise users.",
       "Partnered with the UI/UX team to design optimal applications based on user requirements.",
       "Teamed up with the backend team to integrate API data into the web application interface.",
     ],
-    relatedProjectIds: ["trakindo-digital-document-center", "ahm-loyalty-management-system"],
   },
   {
+    id: "pt-sprint-asia-technology",
     name: "PT Sprint Asia Technology",
     url: "https://www.sprintasia.co.id/",
     role: "Frontend Developer",
     location: "Malang, East Java",
     years: "Nov 2019 - Oct 2022",
-    stacks: ["Vue.js", "Nuxt.js", "JavaScript", "TypeScript", "Axios"],
     description: [
       "Managed reconciliation and disbursement systems.",
       "Developed user interfaces according to PM designs.",
       "Collaborated with backend teams for API integration.",
       "Built a company profile website for Bayarind, a subsidiary.",
     ],
-    relatedProjectIds: ["bayarind-payment-gateway-company-profile", "bayarind-single-dashboard"],
   },
   {
+    id: "3pm-solution",
     name: "3PM Solution",
     url: "https://www.3pm-solution.com/",
     role: "Software Engineer",
     location: "Malang, East Java",
     years: "Oct 2013 - Nov 2019",
-    stacks: ["VB6", "VB.Net", "Crystal Report", "MS SQL Server", "PostgreSQL", "Angular 4", "TypeScript"],
     description: [
       "Designed the interfaces for the desktop applications based on user requirements.",
       "Wrote robust code based on UI designs, tested code logic, and verified software execution flows.",
       "Deployed systems directly to client PCs, provided hands-on training, troubleshooting, and direct technical support.",
     ],
-    relatedProjectIds: ["retail-and-inventory", "paper-factory-manufacture"],
   },
 ];
 
 const { getListPortfolio } = useApiPublic();
 const { data: dataPortfolio } = await getListPortfolio();
 
-const portfolioById = computed(() => {
-  const map = new Map<string, PortfolioData>();
+const projectsByCompany = computed(() => {
+  const grouped = new Map<string, PortfolioData[]>();
   for (const item of dataPortfolio.value || []) {
-    map.set(item.id, item);
+    if (!item.company) continue;
+    const list = grouped.get(item.company);
+    if (list) {
+      list.push(item);
+    } else {
+      grouped.set(item.company, [item]);
+    }
   }
-  return map;
+  return grouped;
 });
 
-const getRelatedProjects = (ids: string[]): PortfolioData[] => {
-  return ids
-    .map((id) => portfolioById.value.get(id))
-    .filter((item): item is PortfolioData => !!item);
+const getCompanyProjects = (companyId: string): PortfolioData[] => {
+  return projectsByCompany.value.get(companyId) || [];
+};
+
+const getCompanyStacks = (companyId: string): StackData[] => {
+  const seen = new Map<string, StackData>();
+  for (const project of getCompanyProjects(companyId)) {
+    for (const stack of project.stacks) {
+      if (!seen.has(stack.id)) {
+        seen.set(stack.id, stack);
+      }
+    }
+  }
+  return Array.from(seen.values());
 };
 
 const displayModal = ref(false);
@@ -192,13 +202,16 @@ const openDetail = (item: PortfolioData) => {
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 mt-4">
+          <div
+            v-if="getCompanyStacks(item.id).length > 0"
+            class="flex flex-wrap gap-2 mt-4"
+          >
             <span
-              v-for="stack in item.stacks"
-              :key="stack"
+              v-for="stack in getCompanyStacks(item.id)"
+              :key="stack.id"
               class="rounded-md border border-line bg-subtle px-2.5 py-1 text-xs font-mono text-ink"
             >
-              {{ stack }}
+              {{ stack.name }}
             </span>
           </div>
 
@@ -209,22 +222,46 @@ const openDetail = (item: PortfolioData) => {
           </ul>
 
           <div
-            v-if="getRelatedProjects(item.relatedProjectIds).length > 0"
-            class="mt-6 pt-4 border-t border-line/70 flex flex-wrap items-center gap-2.5"
+            v-if="getCompanyProjects(item.id).length > 0"
+            class="mt-6 pt-5 border-t border-line/70 space-y-2.5"
           >
-            <span class="font-mono text-xs uppercase tracking-wider text-muted mr-1">
-              Related Work:
-            </span>
-            <button
-              v-for="project in getRelatedProjects(item.relatedProjectIds)"
-              :key="project.id"
-              type="button"
-              class="min-h-11 px-3.5 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle hover:border-accent transition-colors duration-200 inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer"
-              @click="openDetail(project)"
-            >
-              <span>{{ project.name }}</span>
-              <UIcon name="heroicons:arrow-up-right-20-solid" class="w-4 h-4 text-accent" />
-            </button>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs uppercase tracking-wider text-muted">
+                Related Work ({{ getCompanyProjects(item.id).length }})
+              </span>
+              <span class="font-mono text-xs text-muted">
+                Inspect case study
+              </span>
+            </div>
+
+            <div class="rounded-lg border border-line bg-surface surface-elevated divide-y divide-line overflow-hidden">
+              <button
+                v-for="(project, pIdx) in getCompanyProjects(item.id)"
+                :key="project.id"
+                type="button"
+                class="w-full min-h-12 px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-subtle transition-colors duration-200 cursor-pointer group"
+                @click="openDetail(project)"
+              >
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono text-xs text-accent shrink-0">
+                    {{ String(pIdx + 1).padStart(2, "0") }}
+                  </span>
+                  <span class="text-sm font-medium leading-snug text-ink group-hover:text-accent transition-colors duration-200">
+                    {{ project.name }}
+                  </span>
+                </span>
+
+                <span class="flex items-center gap-3 shrink-0">
+                  <span class="hidden sm:inline font-mono text-xs text-muted">
+                    {{ project.role }}
+                  </span>
+                  <UIcon
+                    name="heroicons:arrow-up-right-20-solid"
+                    class="w-4 h-4 text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </RevealOnScroll>

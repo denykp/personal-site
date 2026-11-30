@@ -17,6 +17,7 @@ stacks:
   - zod
   - zustand
 project_type: Company
+company: pt-kita-semua-satu
 role: Frontend
 highlight: true
 description: This web application is used for managing loyalty programs for all

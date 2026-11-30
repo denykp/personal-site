@@ -27,6 +27,7 @@ stacks:
   - vuex
   - pinia
 project_type: Company
+company: pt-privy-identitas-digital
 role: Frontend
 highlight: false
 description: This web application is used by customers or prospective customers

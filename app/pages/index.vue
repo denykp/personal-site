@@ -215,6 +215,11 @@ const listSocialMedia = [
         class="pointer-events-none absolute inset-0 w-full h-full text-accent/35 dark:text-accent/25"
         preserveAspectRatio="xMidYMid slice"
       >
+        <foreignObject x="356" y="96" width="488" height="488" class="hero-radar-sweep">
+          <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full">
+            <div class="hero-radar-disc animate-radar-sweep" />
+          </div>
+        </foreignObject>
         <circle cx="600" cy="340" r="245" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.55" class="animate-reticle-slow" />
         <circle cx="600" cy="340" r="380" stroke="currentColor" stroke-width="0.9" opacity="0.32" />
         <line x1="120" y1="340" x2="315" y2="340" stroke="currentColor" stroke-width="0.9" opacity="0.3" />
@@ -323,29 +328,31 @@ const listSocialMedia = [
         <RevealOnScroll>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div class="lg:col-span-4">
-              <div class="relative max-w-xs sm:max-w-sm mx-auto lg:mx-0">
+              <div class="relative max-w-xs sm:max-w-sm mx-auto lg:mx-0 group">
                 <div
-                  class="pointer-events-none absolute -inset-4 rounded-xl bg-[radial-gradient(circle,var(--hero-glow-primary),transparent_70%)] blur-2xl"
+                  class="pointer-events-none absolute -inset-4 rounded-xl bg-[radial-gradient(circle,var(--hero-glow-primary),transparent_70%)] blur-2xl opacity-70 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-105"
                   aria-hidden="true"
                 />
-                <div class="relative p-2.5 border border-line bg-surface surface-elevated rounded-lg group">
-                  <span class="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-accent rounded-tl-sm transition-transform duration-300 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                  <span class="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-accent rounded-tr-sm transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                  <span class="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-accent rounded-bl-sm transition-transform duration-300 ease-out group-hover:-translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
-                  <span class="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-accent rounded-br-sm transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
+                <div class="relative p-2.5 border border-line bg-surface surface-elevated rounded-lg card-lift">
+                  <span class="pointer-events-none absolute -top-px -left-px w-3.5 h-3.5 border-t-2 border-l-2 border-accent rounded-tl-lg transition-[width,height] duration-500 ease-out group-hover:w-[51%] group-hover:h-[51%]" aria-hidden="true" />
+                  <span class="pointer-events-none absolute -top-px -right-px w-3.5 h-3.5 border-t-2 border-r-2 border-accent rounded-tr-lg transition-[width,height] duration-500 ease-out group-hover:w-[51%] group-hover:h-[51%]" aria-hidden="true" />
+                  <span class="pointer-events-none absolute -bottom-px -left-px w-3.5 h-3.5 border-b-2 border-l-2 border-accent rounded-bl-lg transition-[width,height] duration-500 ease-out group-hover:w-[51%] group-hover:h-[51%]" aria-hidden="true" />
+                  <span class="pointer-events-none absolute -bottom-px -right-px w-3.5 h-3.5 border-b-2 border-r-2 border-accent rounded-br-lg transition-[width,height] duration-500 ease-out group-hover:w-[51%] group-hover:h-[51%]" aria-hidden="true" />
 
-                <NuxtImg
-                  src="/images/profile-picture-compressed.webp"
-                  alt="Portrait of Deny Kristianto Pamuji"
-                  width="640"
-                  height="800"
-                  class="w-full aspect-4/5 object-cover object-top rounded-md"
-                />
-                <div class="pt-3 px-1 flex items-center justify-between gap-2 text-xs font-mono text-muted">
-                  <span>DENY K. PAMUJI</span>
-                  <span>SINCE 2013</span>
+                  <div class="overflow-hidden rounded-md">
+                    <NuxtImg
+                      src="/images/profile-picture-compressed.webp"
+                      alt="Portrait of Deny Kristianto Pamuji"
+                      width="640"
+                      height="800"
+                      class="w-full aspect-4/5 object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div class="pt-3 px-1 flex items-center justify-between gap-2 text-xs font-mono text-muted">
+                    <span class="transition-colors duration-300 group-hover:text-ink">DENY K. PAMUJI</span>
+                    <span class="transition-colors duration-300 group-hover:text-accent">SINCE 2013</span>
+                  </div>
                 </div>
-              </div>
               </div>
             </div>
 

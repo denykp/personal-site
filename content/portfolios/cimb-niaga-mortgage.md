@@ -18,6 +18,7 @@ stacks:
   - axios
   - vuex
 project_type: Company
+company: pt-privy-identitas-digital
 role: Frontend
 highlight: false
 description: This webapp is used by customers or prospective customers of CIMB

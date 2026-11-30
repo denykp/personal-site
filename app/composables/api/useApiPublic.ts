@@ -73,6 +73,7 @@ export default function () {
           images: Array.isArray(d.images) ? d.images : [],
           stacks: resolvedStacks,
           project_type: d.project_type || '',
+          company: d.company || '',
           role: d.role || '',
           highlight: !!d.highlight,
         } as PortfolioData;
