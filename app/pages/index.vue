@@ -9,6 +9,7 @@ useSeoMeta({
 });
 
 const { getListStack, getListPortfolio } = useApiPublic();
+const { onSpotlightMove, onSpotlightLeave } = useSpotlight();
 
 const [
   { data: listStack, status: stackStatus, error: stackError, refresh: refreshStacks },
@@ -198,8 +199,14 @@ const listSocialMedia = [
 <template>
   <div class="w-full">
     <!-- Band 1: Spacious Editorial Hero -->
-    <section class="relative overflow-hidden bg-blueprint-hero">
+    <section
+      class="relative overflow-hidden bg-blueprint-hero"
+      @pointermove="onSpotlightMove"
+      @pointerleave="onSpotlightLeave"
+    >
+      <div class="hero-ambient-glow" aria-hidden="true" />
       <div class="blueprint-grid-overlay" aria-hidden="true" />
+      <div class="hero-cursor-spotlight" aria-hidden="true" />
 
       <svg
         aria-hidden="true"
@@ -208,7 +215,7 @@ const listSocialMedia = [
         class="pointer-events-none absolute inset-0 w-full h-full text-accent/35 dark:text-accent/25"
         preserveAspectRatio="xMidYMid slice"
       >
-        <circle cx="600" cy="340" r="245" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.55" />
+        <circle cx="600" cy="340" r="245" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.55" class="animate-reticle-slow" />
         <circle cx="600" cy="340" r="380" stroke="currentColor" stroke-width="0.9" opacity="0.32" />
         <line x1="120" y1="340" x2="315" y2="340" stroke="currentColor" stroke-width="0.9" opacity="0.3" />
         <line x1="885" y1="340" x2="1080" y2="340" stroke="currentColor" stroke-width="0.9" opacity="0.3" />
@@ -321,11 +328,11 @@ const listSocialMedia = [
                   class="pointer-events-none absolute -inset-4 rounded-xl bg-[radial-gradient(circle,var(--hero-glow-primary),transparent_70%)] blur-2xl"
                   aria-hidden="true"
                 />
-                <div class="relative p-2.5 border border-line bg-surface surface-elevated rounded-lg">
-                <span class="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-accent rounded-tl-sm" aria-hidden="true" />
-                <span class="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-accent rounded-tr-sm" aria-hidden="true" />
-                <span class="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-accent rounded-bl-sm" aria-hidden="true" />
-                <span class="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-accent rounded-br-sm" aria-hidden="true" />
+                <div class="relative p-2.5 border border-line bg-surface surface-elevated rounded-lg group">
+                  <span class="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-accent rounded-tl-sm transition-transform duration-300 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <span class="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-accent rounded-tr-sm transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <span class="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-accent rounded-bl-sm transition-transform duration-300 ease-out group-hover:-translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
+                  <span class="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-accent rounded-br-sm transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
 
                 <NuxtImg
                   src="/images/profile-picture-compressed.webp"
@@ -418,7 +425,7 @@ const listSocialMedia = [
                     :href="item.url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="min-h-11 px-3 inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg"
+                    class="min-h-11 px-3 inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg link-sweep"
                   >
                     <UIcon :name="item.icon" class="w-5 h-5" />
                     <span>{{ item.name }}</span>
@@ -512,8 +519,10 @@ const listSocialMedia = [
           <RevealOnScroll :delay="80">
             <button
               type="button"
-              class="w-full text-left grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-line bg-surface surface-elevated hover:border-accent transition-colors duration-200 overflow-hidden cursor-pointer group"
+              class="w-full text-left grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden cursor-pointer group"
               @click="openDetail(leadProject)"
+              @pointermove="onSpotlightMove"
+              @pointerleave="onSpotlightLeave"
             >
               <div class="lg:col-span-7 bg-subtle border-b lg:border-b-0 lg:border-r border-line flex flex-col">
                 <div class="px-4 py-2.5 border-b border-line bg-band flex items-center justify-between gap-2 font-mono text-xs text-muted">
@@ -579,7 +588,7 @@ const listSocialMedia = [
             >
               <button
                 type="button"
-                class="w-full text-left py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg hover:bg-band transition-colors duration-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center cursor-pointer group"
+                class="w-full text-left py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg hover:bg-band hover:translate-x-1 transition-all duration-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center cursor-pointer group"
                 @click="openDetail(item)"
               >
                 <div class="lg:col-span-1 font-mono text-sm font-semibold text-accent">
@@ -696,7 +705,9 @@ const listSocialMedia = [
                 :href="item.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="rounded-lg border border-line border-t-2 border-t-accent bg-surface surface-elevated hover:bg-subtle transition-colors duration-200 p-4 sm:p-5 flex items-center gap-3.5"
+                class="rounded-lg border border-line border-t-2 border-t-accent bg-surface surface-elevated card-spotlight card-lift hover:bg-subtle p-4 sm:p-5 flex items-center gap-3.5"
+                @pointermove="onSpotlightMove"
+                @pointerleave="onSpotlightLeave"
               >
                 <div
                   v-if="hasLogo(item.logo)"
@@ -781,7 +792,11 @@ const listSocialMedia = [
     <section class="border-t border-line py-20 lg:py-24">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <RevealOnScroll>
-          <div class="relative overflow-hidden rounded-xl border border-line bg-cta-atmosphere surface-elevated p-8 sm:p-10 lg:p-12">
+          <div
+            class="relative overflow-hidden rounded-xl border border-line bg-cta-atmosphere surface-elevated card-spotlight p-8 sm:p-10 lg:p-12"
+            @pointermove="onSpotlightMove"
+            @pointerleave="onSpotlightLeave"
+          >
             <div class="blueprint-grid-overlay-soft opacity-80" aria-hidden="true" />
             <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
               <div class="lg:col-span-8">

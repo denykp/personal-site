@@ -21,8 +21,8 @@ Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
   - **Hero clip-mask staggered entry (`hero-mask-rise` + `hero-fade-up`):** One-shot entrance guiding eye flow from location rail -> monumental display title -> 3-column bottom rail.
   - **Route entry/exit transitions (`.page-enter-active` / `.page-leave-active`):** Smooth 280ms opacity + vertical slide between `/`, `/experience`, and `/portfolio`.
   - **One-shot scroll reveals (`RevealOnScroll.vue`):** `IntersectionObserver` reveals below-the-fold sections cleanly once as the reader scrolls, disconnecting immediately.
-  - **Interactive list & modal transitions:** `/portfolio` uses `TransitionGroup` when filtering cards, and `ProjectDetailModal.vue` crossfades screenshots (`img-fade`).
-  - Zero endless pulsing, bouncing, or looping animations, with full `@media (prefers-reduced-motion: reduce)` reset.
+  - **Interactive list, hover & scroll feedback:** `/portfolio` uses `TransitionGroup` when filtering cards, `ProjectDetailModal.vue` crossfades screenshots (`img-fade`), elevated cards feature subtle mouse-tracking blueprint spotlights (`useSpotlight`) and gentle vertical lift (`.card-lift`), links use accent underline sweeps (`.link-sweep`), portrait corner brackets expand subtly on hover, and a `2px` scroll-progress hairline tracks reading position under the sticky header.
+  - **Restrained Hero Ambient Motion:** Inner dashed SVG reticle rotates slowly (`100s linear infinite`) paired with an ultra-gentle `20s` radial glow drift (`.hero-ambient-glow`). Zero bouncing buttons, pulsing skeletons, or fast loops; `@media (prefers-reduced-motion: reduce)` disables all ambient loops and cursor spotlights cleanly.
 
 ## 3. Theme & Color Palette (Midnight Blue Dark + Cool Blueprint Paper Light)
 

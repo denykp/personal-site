@@ -26,6 +26,7 @@ const filter = ref({
 const roleNames = ["Frontend", "Backend", "Fullstack", "Fullstack Desktop"];
 
 const { getListStack, getListPortfolio } = useApiPublic();
+const { onSpotlightMove, onSpotlightLeave } = useSpotlight();
 
 const [
   { data: dataStack },
@@ -457,7 +458,9 @@ const selectUi = {
       <article
         v-for="(item, index) in displayedPortfolio"
         :key="item.id"
-        class="rounded-xl border border-line bg-surface surface-elevated hover:border-accent transition-colors duration-200 overflow-hidden flex flex-col"
+        class="rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden flex flex-col"
+        @pointermove="onSpotlightMove"
+        @pointerleave="onSpotlightLeave"
       >
         <button
           type="button"

@@ -30,7 +30,7 @@ const externalLinks = [
           v-for="item in pageLinks"
           :key="item.to"
           :to="item.to"
-          class="min-h-11 inline-flex items-center px-2.5 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg"
+          class="min-h-11 inline-flex items-center px-2.5 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg link-sweep"
         >
           {{ item.label }}
         </NuxtLink>
@@ -39,7 +39,7 @@ const externalLinks = [
 
         <a
           href="mailto:deny@pamuji.id"
-          class="min-h-11 inline-flex items-center px-2.5 text-sm font-mono text-accent hover:text-accent-hover transition-colors duration-200 rounded-lg"
+          class="min-h-11 inline-flex items-center px-2.5 text-sm font-mono text-accent hover:text-accent-hover transition-colors duration-200 rounded-lg link-sweep"
         >
           deny@pamuji.id
         </a>
@@ -50,7 +50,7 @@ const externalLinks = [
           :href="item.href"
           target="_blank"
           rel="noopener noreferrer"
-          class="min-h-11 inline-flex items-center px-2.5 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg"
+          class="min-h-11 inline-flex items-center px-2.5 text-sm text-muted hover:text-ink transition-colors duration-200 rounded-lg link-sweep"
         >
           {{ item.label }}
         </a>

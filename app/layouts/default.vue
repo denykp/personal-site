@@ -28,6 +28,41 @@ const isDark = computed(() => colorMode.value === "dark");
 const toggleColorMode = () => {
   colorMode.preference = isDark.value ? "light" : "dark";
 };
+
+const scrollProgress = ref(0);
+let progressRaf = 0;
+
+const updateScrollProgress = () => {
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProgress.value = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+};
+
+const scheduleScrollProgress = () => {
+  if (progressRaf) return;
+  progressRaf = window.requestAnimationFrame(() => {
+    progressRaf = 0;
+    updateScrollProgress();
+  });
+};
+
+watch(
+  () => route.fullPath,
+  () => {
+    nextTick(updateScrollProgress);
+  }
+);
+
+onMounted(() => {
+  updateScrollProgress();
+  window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
+  window.addEventListener("resize", scheduleScrollProgress, { passive: true });
+});
+
+onUnmounted(() => {
+  if (progressRaf) window.cancelAnimationFrame(progressRaf);
+  window.removeEventListener("scroll", scheduleScrollProgress);
+  window.removeEventListener("resize", scheduleScrollProgress);
+});
 </script>
 
 <template>
@@ -94,6 +129,11 @@ const toggleColorMode = () => {
           </ClientOnly>
         </div>
       </div>
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-accent origin-left transition-transform duration-150 ease-out"
+        :style="{ transform: `scaleX(${scrollProgress})` }"
+        aria-hidden="true"
+      />
     </header>
 
     <main id="main-content" class="grow w-full flex flex-col">
