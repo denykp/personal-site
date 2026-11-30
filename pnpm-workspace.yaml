@@ -1,11 +1,13 @@
-ignoredBuiltDependencies:
-  - esbuild
-  - vue-demi
-
 packages:
   - .
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - '@tailwindcss/oxide'
-  - sharp
+shamefullyHoist: true
+ignoreWorkspaceRootCheck: true
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@tailwindcss/oxide': true
+  better-sqlite3: true
+  esbuild: false
+  sharp: true
+  vue-demi: false

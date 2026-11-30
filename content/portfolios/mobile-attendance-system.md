@@ -6,11 +6,12 @@ images:
   - /images/portfolios/mobile-attendance-system/1779968079697-sky0kc.webp
   - /images/portfolios/mobile-attendance-system/1779968079697-ypkz3jq.webp
 project_type: Personal
-role: Frontend
+role: Fullstack
 highlight: false
 stacks:
   - android
   - react-js
+  - node
   - nest-js
   - postgresql
 description: It is a presence system that can be used on android devices.

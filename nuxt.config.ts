@@ -6,7 +6,6 @@ export default defineNuxtConfig({
       // title: "Deny Kristianto Pamuji",
       link: [
         { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-        { rel: "preload", as: "font", type: "font/ttf", href: "/RobotoMono-VariableFont_wght.ttf", crossorigin: "anonymous" }
       ],
     },
     pageTransition: { name: "page", mode: "out-in" },
@@ -14,7 +13,7 @@ export default defineNuxtConfig({
   site: {
     url: "https://pamuji.id",
     name: "Deny Kristianto Pamuji",
-    description: "Portfolio of Deny Kristianto Pamuji, a Frontend & Fullstack Node.js Engineer.",
+    description: "Portfolio of Deny Kristianto Pamuji, a Fullstack Software Engineer.",
     defaultLocale: "en",
   },
   css: ["~/assets/css/main.css"],
@@ -30,6 +29,14 @@ export default defineNuxtConfig({
     "nuxt-gtag",
     "@nuxt/content",
   ],
+  fonts: {
+    families: [
+      { name: "Bricolage Grotesque", provider: "google", weights: [600, 700, 800] },
+      { name: "Instrument Serif", provider: "google", weights: [400], styles: ["italic", "normal"] },
+      { name: "Plus Jakarta Sans", provider: "google", weights: [400, 500, 600, 700] },
+      { name: "IBM Plex Mono", provider: "google", weights: [400, 500] },
+    ],
+  },
   compatibilityDate: "2025-08-06",
   components: [
     "~/components",

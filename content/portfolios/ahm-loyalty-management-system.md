@@ -15,6 +15,7 @@ stacks:
   - tanstack
   - react-hook-form
   - zod
+  - zustand
 project_type: Company
 role: Frontend
 highlight: true

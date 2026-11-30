@@ -1,20 +1,22 @@
 ---
-name: Grocery Planning App
-url: https://grocery.pamuji.dev/
+name: My Grocery (Grocery Planning App)
+url: https://grocery.pamuji.id/
 images:
-  - /images/portfolios/grocery-planning-app/1779968076477-e7u9g.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-d96dvg.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-k8heqr.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-nxpthn.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-amt05s.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-jwnfkm.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-e8s429.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-asu3gh.webp
-  - /images/portfolios/grocery-planning-app/1779968076478-7pic7c.webp
+  - /images/portfolios/grocery-planning-app/screenshot-1-dashboard.png
+  - /images/portfolios/grocery-planning-app/screenshot-2-groceries.png
+  - /images/portfolios/grocery-planning-app/screenshot-3-planner.png
+  - /images/portfolios/grocery-planning-app/screenshot-4-checklist.png
+  - /images/portfolios/grocery-planning-app/screenshot-5-menus.png
+  - /images/portfolios/grocery-planning-app/screenshot-6-menu-detail.png
+  - /images/portfolios/grocery-planning-app/screenshot-7-dark-mode.png
+  - /images/portfolios/grocery-planning-app/screenshot-8-mobile-dashboard.png
+  - /images/portfolios/grocery-planning-app/screenshot-9-mobile-checklist.png
+  - /images/portfolios/grocery-planning-app/screenshot-10-mobile-planner.png
 stacks:
   - vue-js
   - nuxt-js
   - typescript
+  - node
   - express
   - mysql
   - yup
@@ -22,14 +24,7 @@ stacks:
 project_type: Personal
 role: Fullstack
 highlight: true
-description: This web application helps you create grocery shopping lists
-  effortlessly. Start by inputting menus and their ingredients as master data.
-  Then, plan your meals, such as for the next few days, by assigning menus to
-  each specific day. The app will automatically generate a comprehensive list of
-  needed ingredients, ensuring you don’t overlook anything during your grocery
-  shopping. It also has a PWA feature, so you can install it on your phone to
-  make it easier for you to access the app. This app was developed using Nuxt 3
-  as the frontend, ExpressJS as the backend, and MySQL as the database.
+description: A mobile-first PWA and web app for meal planning and grocery shopping lists. Start by inputting menus and their ingredients as master data, then plan your meals for each day to automatically generate a grouped shopping checklist. Installable on phones for fast one-handed checklist access while shopping, backed by a Nuxt frontend, ExpressJS API, and MySQL database.
 ---
 
-This web application helps you create grocery shopping lists effortlessly. Start by inputting menus and their ingredients as master data. Then, plan your meals, such as for the next few days, by assigning menus to each specific day. The app will automatically generate a comprehensive list of needed ingredients, ensuring you don’t overlook anything during your grocery shopping. It also has a PWA feature, so you can install it on your phone to make it easier for you to access the app. This app was developed using Nuxt 3 as the frontend, ExpressJS as the backend, and MySQL as the database.
+A mobile-first PWA and web app for meal planning and grocery shopping lists. Start by inputting menus and their ingredients as master data, then plan your meals for each day to automatically generate a grouped shopping checklist. Installable on phones for fast one-handed checklist access while shopping, backed by a Nuxt frontend, ExpressJS API, and MySQL database.

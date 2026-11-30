@@ -1,16 +1,19 @@
 <script setup lang="ts">
 const listMenu = [
   {
+    index: "01",
     label: "Home",
     path: "/",
     icon: "heroicons:home",
   },
   {
+    index: "02",
     label: "Experience",
     path: "/experience",
     icon: "heroicons:briefcase",
   },
   {
+    index: "03",
     label: "Portfolio",
     path: "/portfolio",
     icon: "heroicons:folder",
@@ -18,80 +21,108 @@ const listMenu = [
 ];
 
 const route = useRoute();
+const colorMode = useColorMode();
 
-const isMenuExpanded = ref(true);
-const menuTimeout = ref<NodeJS.Timeout | null>(null);
-const enterMenu = () => {
-  isMenuExpanded.value = true;
-  if (menuTimeout.value) {
-    clearTimeout(menuTimeout.value);
-  }
-};
-const leaveMenu = () => {
-  isMenuExpanded.value = true;
-  menuTimeout.value = setTimeout(() => {
-    isMenuExpanded.value = false;
-  }, 1000);
-};
-// reset on mount
-onMounted(async () => {
-  leaveMenu();
-  const AOS = await import("aos");
-  AOS.default.init({
-    once: true,
-  } as any);
-});
+const isDark = computed(() => colorMode.value === "dark");
 
-watch(
-  () => route.path,
-  () => {
-    setTimeout(async () => {
-      const AOS = await import("aos");
-      AOS.default.refresh();
-    }, 450); // Delay to match the page transition animation duration
-  }
-);
+const toggleColorMode = () => {
+  colorMode.preference = isDark.value ? "light" : "dark";
+};
 </script>
 
 <template>
-  <div
-    class="min-h-screen w-full bg-linear-to-br from-black to-gray-900 flex flex-col overflow-x-hidden"
-  >
-    <div class="flex items-center justify-center fixed top-0 left-0 right-0 z-30 pointer-events-none">
-      <div
-        class="pointer-events-auto flex gap-2 sm:gap-4 border-b border-x border-gray-700 -mt-4.5 px-3 sm:px-4 pb-3 sm:pb-4 pt-8 rounded-3xl transition-all duration-300"
-        style="backdrop-filter: blur(10px)"
-        @mouseenter="enterMenu"
-        @mouseleave="leaveMenu"
-      >
+  <div class="min-h-screen w-full bg-canvas text-ink flex flex-col overflow-x-clip pb-16 sm:pb-0">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-fg"
+    >
+      Skip to main content
+    </a>
+
+    <header class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <NuxtLink
+          to="/"
+          class="font-display font-extrabold tracking-tight text-lg text-ink inline-flex items-center gap-2 min-h-11 px-1 rounded-lg transition-colors duration-200 hover:text-accent"
+        >
+          <span class="w-2 h-2 rounded-[2px] bg-accent shrink-0" aria-hidden="true" />
+          <span>pamuji<span class="text-accent">.id</span></span>
+        </NuxtLink>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+          <nav aria-label="Primary navigation" class="hidden sm:flex items-center gap-1.5">
+            <NuxtLink
+              v-for="menu in listMenu"
+              :key="menu.path"
+              :to="menu.path"
+              :aria-current="route.path === menu.path ? 'page' : undefined"
+              class="min-h-11 px-3.5 inline-flex items-center gap-1.5 text-sm rounded-lg transition-colors duration-200 border-b-2"
+              :class="
+                route.path === menu.path
+                  ? 'text-accent font-semibold bg-accent-tint border-accent'
+                  : 'text-muted font-medium border-transparent hover:text-ink hover:bg-subtle'
+              "
+            >
+              <span class="font-mono text-xs opacity-75" aria-hidden="true">{{ menu.index }}</span>
+              <span>{{ menu.label }}</span>
+            </NuxtLink>
+          </nav>
+
+          <ClientOnly>
+            <button
+              type="button"
+              :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+              class="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 cursor-pointer"
+              @click="toggleColorMode"
+            >
+              <UIcon :name="isDark ? 'heroicons:sun' : 'heroicons:moon'" class="w-5 h-5" />
+              <span class="hidden md:inline text-xs font-mono">
+                {{ isDark ? "Light" : "Dark" }}
+              </span>
+            </button>
+
+            <template #fallback>
+              <button
+                type="button"
+                aria-label="Toggle color mode"
+                class="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 rounded-lg border border-line-strong bg-surface text-ink cursor-pointer"
+              >
+                <span class="w-5 h-5" />
+                <span class="hidden md:inline text-xs font-mono">Theme</span>
+              </button>
+            </template>
+          </ClientOnly>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="grow w-full flex flex-col">
+      <slot />
+    </main>
+
+    <c-footer />
+
+    <nav
+      aria-label="Mobile navigation"
+      class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]"
+    >
+      <div class="grid grid-cols-3">
         <NuxtLink
           v-for="menu in listMenu"
           :key="menu.path"
           :to="menu.path"
-          class="flex items-center gap-2"
-          :aria-label="menu.label"
-          :class="{
-            'text-primary': menu.path === route.path,
-          }"
+          :aria-current="route.path === menu.path ? 'page' : undefined"
+          class="min-h-14 flex flex-col items-center justify-center gap-1 text-xs border-t-2 transition-colors duration-200"
+          :class="
+            route.path === menu.path
+              ? 'text-accent font-semibold border-accent bg-accent-tint'
+              : 'text-muted font-medium border-transparent hover:text-ink'
+          "
         >
-          <UIcon
-            :name="menu.icon"
-            class="text-lg transition-all duration-400"
-            :class="{ 'lg:text-3xl!': isMenuExpanded }"
-          />
-          <div
-            class="text-sm lg:text-lg font-bold max-w-0 overflow-hidden h-6 transition-all duration-400 hidden sm:block"
-            :class="{ 'max-w-32!': isMenuExpanded }"
-          >
-            {{ menu.label }}
-          </div>
+          <UIcon :name="menu.icon" class="w-5 h-5" />
+          <span>{{ menu.label }}</span>
         </NuxtLink>
       </div>
-    </div>
-
-    <main class="grow w-full flex flex-col">
-      <slot></slot>
-    </main>
-    <c-footer />
+    </nav>
   </div>
 </template>
