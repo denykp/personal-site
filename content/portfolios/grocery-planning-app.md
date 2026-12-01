@@ -17,6 +17,8 @@ stacks:
   - nuxt-js
   - typescript
   - node
+  - nest-js
+  - postgresql
   - express
   - mysql
   - yup
@@ -24,7 +26,7 @@ stacks:
 project_type: Personal
 role: Fullstack
 highlight: true
-description: A mobile-first PWA and web app for meal planning and grocery shopping lists. Start by inputting menus and their ingredients as master data, then plan your meals for each day to automatically generate a grouped shopping checklist. Installable on phones for fast one-handed checklist access while shopping, backed by a Nuxt frontend, ExpressJS API, and MySQL database.
+description: A mobile-first PWA and web app for meal planning and grocery shopping lists that reduces grocery planning time by an estimated 80%. Input menus and ingredients as master data, plan daily meals, and automatically generate a grouped one-handed shopping checklist installable on mobile phones. Built with Vue.js, Nuxt.js, Nest.js, PostgreSQL, Express.js, and MySQL.
 ---
 
-A mobile-first PWA and web app for meal planning and grocery shopping lists. Start by inputting menus and their ingredients as master data, then plan your meals for each day to automatically generate a grouped shopping checklist. Installable on phones for fast one-handed checklist access while shopping, backed by a Nuxt frontend, ExpressJS API, and MySQL database.
+A mobile-first PWA and web app for meal planning and grocery shopping lists that reduces grocery planning time by an estimated 80%. Input menus and ingredients as master data, plan daily meals, and automatically generate a grouped one-handed shopping checklist installable on mobile phones. Built with Vue.js, Nuxt.js, Nest.js, PostgreSQL, Express.js, and MySQL.

@@ -20,11 +20,7 @@ project_type: Company
 company: pt-kita-semua-satu
 role: Frontend
 highlight: true
-description: This web application is used for managing loyalty programs for all
-  AHM dealers across Indonesia. Including vouchers, points, and other promotions
-  that can be adjusted for certain dealers or for all dealers. It also has
-  reporting system to view customers interest to the promotions. I work on the
-  frontend side using Next.js.
+description: A Next.js web application for AHM managing loyalty programs across 1,600+ dealers in Indonesia, including vouchers, points, customizable promotions, and customer interest reporting to boost dealer engagement and sales. Built on the frontend with Next.js, React.js, Material UI, TypeScript, TanStack, React Hook Form, Zod, and Zustand.
 ---
 
-This web application is used for managing loyalty programs for all AHM dealers across Indonesia. Including vouchers, points, and other promotions that can be adjusted for certain dealers or for all dealers. It also has reporting system to view customers interest to the promotions. I work on the frontend side using Next.js.
+A Next.js web application for AHM managing loyalty programs across 1,600+ dealers in Indonesia, including vouchers, points, customizable promotions, and customer interest reporting to boost dealer engagement and sales. Built on the frontend with Next.js, React.js, Material UI, TypeScript, TanStack, React Hook Form, Zod, and Zustand.

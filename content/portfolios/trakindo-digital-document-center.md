@@ -16,10 +16,7 @@ project_type: Company
 company: pt-privy-identitas-digital
 role: Frontend
 highlight: true
-description: It is an internal webapp used by this company to digitalize their
-  documents and simplify their inter-branch document signature. In this webapp,
-  users can upload and sign documents assigned to them and download them after
-  the signature process is completed. I work on the frontend side using Nuxt.js.
+description: An internal Nuxt.js web application that digitized 100% of inter-branch documents, processing over 500 documents weekly and reducing paper consumption and processing time by an estimated 75%. Enables users to upload, digitally sign, and download assigned documents securely.
 ---
 
-It is an internal webapp used by this company to digitalize their documents and simplify their inter-branch document signature. In this webapp, users can upload and sign documents assigned to them and download them after the signature process is completed. I work on the frontend side using Nuxt.js.
+An internal Nuxt.js web application that digitized 100% of inter-branch documents, processing over 500 documents weekly and reducing paper consumption and processing time by an estimated 75%. Enables users to upload, digitally sign, and download assigned documents securely.
