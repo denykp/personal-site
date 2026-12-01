@@ -5,6 +5,7 @@ export interface Portfolio {
   images?: File[] | string[];
   stacks: string[];
   project_type: string;
+  company?: string;
   role: string;
   highlight?: boolean;
 }

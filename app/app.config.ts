@@ -2,14 +2,12 @@ export default defineAppConfig({
   // https://ui.nuxt.com/getting-started/theme#design-system
   ui: {
     colors: {
-      primary: "blue",
+      primary: "sky",
       neutral: "slate",
     },
     button: {
       base: "cursor-pointer",
       defaultVariants: {
-        // Set default button color to neutral
-        // color: 'neutral'
         color: "primary",
       },
     },
@@ -17,7 +15,7 @@ export default defineAppConfig({
       variants: {
         active: {
           true: {
-            dot: "emerald",
+            dot: "sky",
           },
         },
       },
@@ -26,13 +24,13 @@ export default defineAppConfig({
       variants: {
         sticky: {
           true: {
-            thead: "bg-neutral-950",
+            thead: "bg-slate-950",
           },
         },
         pinned: {
           true: {
-            th: "bg-neutral-950",
-            td: "bg-neutral-900",
+            th: "bg-slate-950",
+            td: "bg-slate-900",
           },
         },
       },

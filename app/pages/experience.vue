@@ -6,10 +6,5 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="pt-28 pb-12">
-    <SectionExperience />
-  </UContainer>
+  <SectionExperience />
 </template>
-
-<style lang="postcss" scoped>
-</style>

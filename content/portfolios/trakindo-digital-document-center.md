@@ -13,6 +13,7 @@ stacks:
   - axios
   - vuex
 project_type: Company
+company: pt-privy-identitas-digital
 role: Frontend
 highlight: true
 description: It is an internal webapp used by this company to digitalize their

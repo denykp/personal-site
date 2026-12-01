@@ -11,6 +11,7 @@ stacks:
   - vue-js
   - nuxt-js
   - typescript
+  - node
   - ms-sql-server
   - tailwind-css
 description: This is an extension of the existing desktop based Ayodya program,

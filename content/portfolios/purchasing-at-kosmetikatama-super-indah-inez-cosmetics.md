@@ -7,6 +7,7 @@ stacks:
   - visual-basic-net
   - ms-sql-server
 project_type: Company
+company: 3pm-solution
 role: Fullstack Desktop
 highlight: false
 description: Added a tracking feature to find out the progress of purchasing raw

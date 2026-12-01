@@ -4,6 +4,7 @@ url: ""
 images:
   - /images/portfolios/bayarind-single-dashboard/1779968081792-70f6.webp
 project_type: Company
+company: pt-sprint-asia-technology
 role: Frontend
 highlight: false
 stacks:

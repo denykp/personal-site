@@ -2,6 +2,7 @@
 name: Retail and Inventory
 url: ""
 project_type: Company
+company: 3pm-solution
 highlight: false
 stacks:
   - visual-basic-6

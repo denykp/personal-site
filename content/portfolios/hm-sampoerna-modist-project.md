@@ -6,6 +6,7 @@ images:
 stacks:
   - angular
 project_type: Company
+company: 3pm-solution
 role: Frontend
 highlight: false
 description: It is a web app system that is used to record feedback data from

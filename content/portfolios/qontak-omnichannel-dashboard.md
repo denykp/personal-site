@@ -6,6 +6,7 @@ images:
   - /images/portfolios/qontak-omnichannel-dashboard/screenshot-2.webp
   - /images/portfolios/qontak-omnichannel-dashboard/screenshot-3.webp
 project_type: Company
+company: mekari-qontak
 role: Frontend
 highlight: true
 stacks:

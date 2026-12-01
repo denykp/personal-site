@@ -1,43 +1,217 @@
 <script setup lang="ts">
 import useApiPublic from "~/composables/api/useApiPublic";
+import type { PortfolioData } from "~~/shared/types";
+
+interface FilterOptionItem {
+  type?: "label" | "separator";
+  value?: string;
+  label: string;
+  count?: number;
+  disabled?: boolean;
+  disabledReason?: string;
+  selected?: boolean;
+}
+
+useSeoMeta({
+  title: "Portfolio",
+  description:
+    "Selected web and desktop applications built by Deny Kristianto Pamuji across enterprise dashboards, financial systems, and personal tools.",
+});
 
 const filter = ref({
   role: "All",
-  stacks: ["All"],
+  stacks: ["All"] as string[],
 });
-const listRole = computed(() => {
-  const list = ["All", "Frontend", "Backend", "Fullstack", "Fullstack Desktop"];
-  return list.map((val) => ({ value: val, label: val }));
-});
+
+const roleNames = ["Frontend", "Backend", "Fullstack", "Fullstack Desktop"];
+
 const { getListStack, getListPortfolio } = useApiPublic();
-const { data: dataStack } = await getListStack();
-const listStack = computed(() => {
-  const base = [{ value: "All", label: "All" }];
-  const stacks = dataStack.value?.map((val) => ({ value: val.id, label: val.name })) || [];
-  return [...base, ...stacks];
-});
+const { onSpotlightMove, onSpotlightLeave } = useSpotlight();
 
-// Portfolio Data Related
-const { data: dataPortfolio } = await getListPortfolio();
+const [
+  { data: dataStack },
+  { data: dataPortfolio, status: portfolioStatus, error: portfolioError, refresh: refreshPortfolios },
+] = await Promise.all([getListStack(), getListPortfolio()]);
+
 const listPortfolio = computed(() => dataPortfolio.value || []);
-const displayedPortfolio = computed(() => {
-  return listPortfolio.value.filter((val) => {
-    let role = true;
-    if (filter.value.role !== "All") {
-      role =
-        val.role.toLowerCase() === String(filter.value.role).toLowerCase();
-    }
 
-    let stackMatch = true;
-    if (filter.value.stacks.length > 0 && !filter.value.stacks.includes("All")) {
-      stackMatch = filter.value.stacks.every((filterStack) =>
-        val.stacks.map((stack) => stack.id).includes(filterStack)
-      );
-    }
-
-    return role && stackMatch;
-  });
+const activeStacks = computed(() => {
+  return filter.value.stacks.filter((s) => s !== "All");
 });
+
+const stackNameMap = computed(() => {
+  const map = new Map<string, string>();
+  for (const stack of dataStack.value || []) {
+    map.set(stack.id, stack.name);
+  }
+  return map;
+});
+
+const activeStackNames = computed(() => {
+  return activeStacks.value.map((id) => stackNameMap.value.get(id) || id).join(" + ");
+});
+
+const matchesRole = (item: PortfolioData, role: string) => {
+  if (role === "All") return true;
+  return item.role.toLowerCase() === role.toLowerCase();
+};
+
+const matchesStacks = (item: PortfolioData, stackIds: string[]) => {
+  if (stackIds.length === 0) return true;
+  const itemStackIds = item.stacks.map((s) => s.id);
+  return stackIds.every((id) => itemStackIds.includes(id));
+};
+
+const listRole = computed<FilterOptionItem[][]>(() => {
+  const allCount = listPortfolio.value.filter((item) =>
+    matchesStacks(item, activeStacks.value)
+  ).length;
+
+  const allOption: FilterOptionItem = {
+    value: "All",
+    label: "All",
+    count: allCount,
+    disabled: false,
+    selected: filter.value.role === "All",
+  };
+
+  const roleEntries = roleNames.map((val, order) => {
+    const count = listPortfolio.value.filter(
+      (item) => matchesRole(item, val) && matchesStacks(item, activeStacks.value)
+    ).length;
+    const isSelected = filter.value.role === val;
+    const disabled = !isSelected && count === 0;
+    const disabledReason = disabled
+      ? activeStacks.value.length > 0
+        ? `No ${val} projects use ${activeStackNames.value}`
+        : `No ${val} projects available`
+      : undefined;
+
+    return {
+      order,
+      item: {
+        value: val,
+        label: val,
+        count,
+        disabled,
+        disabledReason,
+        selected: isSelected,
+      } as FilterOptionItem,
+    };
+  });
+
+  const available = roleEntries
+    .filter((entry) => !entry.item.disabled)
+    .sort((a, b) => (b.item.count || 0) - (a.item.count || 0) || a.order - b.order)
+    .map((entry) => entry.item);
+
+  const disabled = roleEntries
+    .filter((entry) => entry.item.disabled)
+    .map((entry) => entry.item);
+
+  const groups: FilterOptionItem[][] = [[allOption, ...available]];
+
+  if (disabled.length > 0) {
+    groups.push([
+      {
+        type: "label",
+        label:
+          activeStacks.value.length > 0 ? "No match for selected stack" : "Unavailable",
+      },
+      ...disabled,
+    ]);
+  }
+
+  return groups;
+});
+
+const listStack = computed<FilterOptionItem[][]>(() => {
+  const allCount = listPortfolio.value.filter((item) =>
+    matchesRole(item, filter.value.role)
+  ).length;
+
+  const allOption: FilterOptionItem = {
+    value: "All",
+    label: "All",
+    count: allCount,
+    disabled: false,
+    selected: activeStacks.value.length === 0,
+  };
+
+  const stackEntries = (dataStack.value || []).map((val) => {
+    const isSelected = activeStacks.value.includes(val.id);
+    const requiredStacks = isSelected
+      ? activeStacks.value
+      : [...activeStacks.value, val.id];
+    const count = listPortfolio.value.filter(
+      (item) =>
+        matchesRole(item, filter.value.role) && matchesStacks(item, requiredStacks)
+    ).length;
+    const disabled = !isSelected && count === 0;
+
+    let disabledReason: string | undefined;
+    if (disabled) {
+      if (filter.value.role !== "All" && activeStacks.value.length > 0) {
+        disabledReason = `No ${filter.value.role} projects combine ${activeStackNames.value} with ${val.name}`;
+      } else if (filter.value.role !== "All") {
+        disabledReason = `No ${filter.value.role} projects use ${val.name}`;
+      } else if (activeStacks.value.length > 0) {
+        disabledReason = `No projects combine ${activeStackNames.value} with ${val.name}`;
+      } else {
+        disabledReason = `No projects use ${val.name}`;
+      }
+    }
+
+    return {
+      value: val.id,
+      label: val.name,
+      count,
+      disabled,
+      disabledReason,
+      selected: isSelected,
+    } as FilterOptionItem;
+  });
+
+  const available = stackEntries
+    .filter((item) => !item.disabled)
+    .sort((a, b) => {
+      if (a.selected !== b.selected) return a.selected ? -1 : 1;
+      const countDiff = (b.count || 0) - (a.count || 0);
+      if (countDiff !== 0) return countDiff;
+      return a.label.localeCompare(b.label);
+    });
+
+  const disabled = stackEntries
+    .filter((item) => item.disabled)
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  const groups: FilterOptionItem[][] = [[allOption, ...available]];
+
+  if (disabled.length > 0) {
+    const disabledLabel =
+      filter.value.role !== "All" && activeStacks.value.length === 0
+        ? `Unavailable for ${filter.value.role}`
+        : "No match with current filter";
+    groups.push([{ type: "label", label: disabledLabel }, ...disabled]);
+  }
+
+  return groups;
+});
+
+const displayedPortfolio = computed(() => {
+  return listPortfolio.value.filter(
+    (val) => matchesRole(val, filter.value.role) && matchesStacks(val, activeStacks.value)
+  );
+});
+
+const hasActiveFilters = computed(() => {
+  return filter.value.role !== "All" || activeStacks.value.length > 0;
+});
+
+const resetFilters = () => {
+  filter.value.role = "All";
+  filter.value.stacks = ["All"];
+};
 
 watch(
   () => filter.value.stacks,
@@ -58,105 +232,309 @@ watch(
 );
 
 const displayModal = ref(false);
-const selectedDetail = ref<PortfolioData>();
+const selectedDetail = ref<PortfolioData | null>(null);
+
 const openDetail = (item: PortfolioData) => {
   selectedDetail.value = item;
   displayModal.value = true;
 };
+
+const selectUi = {
+  content: "bg-surface border border-line-strong rounded-lg shadow-lg min-w-64 max-h-72",
+  label: "px-2.5 py-1.5 font-mono text-xs uppercase tracking-wider text-muted",
+  item: "min-h-10 px-2.5 py-1.5 rounded-md text-sm text-ink data-highlighted:not-data-disabled:bg-subtle data-disabled:opacity-55 data-disabled:cursor-not-allowed",
+};
 </script>
 
 <template>
-  <UContainer class="pt-28 pb-12">
-    <div>
-      <h1 class="text-2xl sm:text-4xl font-bold mb-10" data-aos="fade-right">
-        These are some projects I've done before.
-      </h1>
-      <div class="mb-3 flex flex-row gap-4" data-aos="fade-left">
-        <div class="lg:flex grid grid-1 gap-1 lg:gap-2 items-center">
-          <label for="role">Role:</label>
-          <USelect id="role" v-model="filter.role" :items="listRole" class="w-36" />
-        </div>
-        <div class="lg:flex grid grid-1 gap-1 lg:gap-2 items-center">
-          <label for="stacks">Tech Stack:</label>
-          <USelect id="stacks" multiple v-model="filter.stacks" :items="listStack" class="w-36" />
-        </div>
+  <div class="w-full">
+    <header class="relative overflow-hidden bg-blueprint-band border-b border-line">
+      <div class="blueprint-grid-overlay-soft" aria-hidden="true" />
+      <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 lg:pt-16 lg:pb-10 animate-hero-fade">
+        <p class="font-mono text-xs uppercase tracking-wider text-accent">
+          01 / Archive
+        </p>
+        <h1 class="font-display text-[clamp(2rem,4vw,3.25rem)] font-extrabold tracking-tight text-ink mt-2">
+          Projects &amp; Case Studies
+        </h1>
+        <p class="text-base leading-relaxed text-muted max-w-[60ch] mt-3">
+          Production web and desktop applications shipped for enterprise teams and personal tools. Select any project to inspect screenshots and stack details.
+        </p>
       </div>
-      <div class="p-px">
-        <!-- h-[75vh] -->
-        <div v-for="(item, index) in displayedPortfolio" :key="item.id || index" class="animate-fade-up"
-          :style="{ animationDelay: `${index * 50}ms` }">
-          <div
-            class="mb-5 lg:flex lg:gap-8 p-4 transition-all duration-300 hover:outline outline-gray-700 hover:bg-linear-to-b from-black to-gray-900 rounded-xl lg:h-38 cursor-pointer group lg:hover:h-44"
-            @click="openDetail(item)">
-            <div class="shrink-0 hidden lg:block">
-              <NuxtImg :src="item.images[0] || `/images/no-image-placeholder.svg`"
-                :alt="item.name"
-                class="w-48 h-full object-cover rounded-lg lg:grayscale-100 lg:group-hover:grayscale-0" />
-            </div>
-            <div class="flex flex-col gap-2">
-              <div class="font-bold flex gap-2 items-center shrink-0">
-                <div class="text-xl line-clamp-1">{{ item.name }}</div>
-                <UButton v-if="item.url" label="Visit" variant="outline" icon="heroicons:arrow-top-right-on-square"
-                  :to="item.url" target="_blank" @click.stop />
-                <!-- <div class="text-md md:text-xl">({{ item.years }})</div> -->
-              </div>
-              <div class="text-neutral-300 text-sm line-clamp-2 shrink-0">
-                {{ item.description }}
-              </div>
-              <div class="font-semibold line-clamp-2 shrink-0">
-                <!-- {{ item.stacks.join(", ") }} -->
-                <template v-for="stack in item.stacks" :key="stack">
-                  <UBadge class="mt-1 mr-1" :label="stack.name" color="primary" size="sm" variant="subtle" />
-                </template>
-              </div>
-              <div class="hidden lg:group-hover:flex justify-end">
-                <div class="hover:underline w-fit">View more...</div>
-              </div>
-            </div>
-          </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 w-full">
+      <!-- Filter Bar -->
+      <div
+        class="pb-6 border-b border-line flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-hero-fade"
+        style="animation-delay: 100ms"
+      >
+      <div class="flex flex-col sm:flex-row sm:items-end gap-4 flex-wrap">
+        <div class="flex flex-col gap-1.5">
+          <label for="role" class="font-mono text-xs uppercase tracking-wider text-muted">
+            Role
+          </label>
+          <USelect
+            id="role"
+            v-model="filter.role"
+            :items="listRole"
+            size="lg"
+            :ui="{
+              ...selectUi,
+              base: 'w-full sm:w-56 min-h-11 bg-surface border border-line-strong text-ink rounded-lg',
+            }"
+          >
+            <template #item="{ item }">
+              <UTooltip
+                :text="(item as FilterOptionItem).disabledReason"
+                :disabled="!(item as FilterOptionItem).disabled || !(item as FilterOptionItem).disabledReason"
+                :delay-duration="120"
+                :content="{ side: 'right', sideOffset: 10 }"
+                :ui="{
+                  content: 'z-60 max-w-64 px-3 py-2 text-xs leading-snug bg-surface text-ink border border-line-strong rounded-lg shadow-lg',
+                }"
+              >
+                <div
+                  class="flex items-center justify-between gap-3 w-full"
+                  :title="(item as FilterOptionItem).disabled ? (item as FilterOptionItem).disabledReason : undefined"
+                >
+                  <span class="truncate">{{ (item as FilterOptionItem).label }}</span>
+                  <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="font-mono text-xs text-muted">
+                      {{ (item as FilterOptionItem).count }}
+                    </span>
+                    <UIcon
+                      v-if="(item as FilterOptionItem).disabled"
+                      name="heroicons:information-circle"
+                      class="w-4 h-4 text-muted"
+                      aria-hidden="true"
+                    />
+                    <UIcon
+                      v-else-if="(item as FilterOptionItem).selected"
+                      name="heroicons:check"
+                      class="w-4 h-4 text-accent"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </UTooltip>
+            </template>
+          </USelect>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="stacks" class="font-mono text-xs uppercase tracking-wider text-muted">
+            Tech Stack
+          </label>
+          <USelect
+            id="stacks"
+            v-model="filter.stacks"
+            multiple
+            :items="listStack"
+            size="lg"
+            :ui="{
+              ...selectUi,
+              base: 'w-full sm:w-64 min-h-11 bg-surface border border-line-strong text-ink rounded-lg',
+            }"
+          >
+            <template #item="{ item }">
+              <UTooltip
+                :text="(item as FilterOptionItem).disabledReason"
+                :disabled="!(item as FilterOptionItem).disabled || !(item as FilterOptionItem).disabledReason"
+                :delay-duration="120"
+                :content="{ side: 'right', sideOffset: 10 }"
+                :ui="{
+                  content: 'z-60 max-w-64 px-3 py-2 text-xs leading-snug bg-surface text-ink border border-line-strong rounded-lg shadow-lg',
+                }"
+              >
+                <div
+                  class="flex items-center justify-between gap-3 w-full"
+                  :title="(item as FilterOptionItem).disabled ? (item as FilterOptionItem).disabledReason : undefined"
+                >
+                  <span class="truncate">{{ (item as FilterOptionItem).label }}</span>
+                  <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="font-mono text-xs text-muted">
+                      {{ (item as FilterOptionItem).count }}
+                    </span>
+                    <UIcon
+                      v-if="(item as FilterOptionItem).disabled"
+                      name="heroicons:information-circle"
+                      class="w-4 h-4 text-muted"
+                      aria-hidden="true"
+                    />
+                    <UIcon
+                      v-else-if="(item as FilterOptionItem).selected"
+                      name="heroicons:check"
+                      class="w-4 h-4 text-accent"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </UTooltip>
+            </template>
+          </USelect>
+        </div>
+
+        <button
+          v-if="hasActiveFilters"
+          type="button"
+          class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 text-sm font-medium cursor-pointer self-start sm:self-auto"
+          @click="resetFilters"
+        >
+          Reset filters
+        </button>
+      </div>
+
+      <div class="font-mono text-xs text-muted" aria-live="polite">
+        Showing {{ displayedPortfolio.length }} of {{ listPortfolio.length }} projects
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div v-if="portfolioStatus === 'pending'" class="mt-8 space-y-4" aria-live="polite">
+      <p class="text-sm text-muted">Loading projects...</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          v-for="n in 4"
+          :key="n"
+          class="rounded-xl border border-line bg-surface p-6 space-y-4"
+        >
+          <div class="aspect-video w-full rounded-lg bg-subtle" />
+          <div class="h-5 w-2/3 rounded bg-subtle" />
+          <div class="h-4 w-full rounded bg-subtle" />
         </div>
       </div>
     </div>
-    <UModal v-model:open="displayModal">
-      <template #content>
-        <div class="text-2xl font-bold mb-4 flex items-center gap-2 p-5 justify-between">
-          <div>{{ selectedDetail?.name }}</div>
-          <UButton v-if="selectedDetail?.url" label="Visit" icon="heroicons:arrow-top-right-on-square"
-            :to="selectedDetail?.url" target="_blank" />
-        </div>
-        <div class="p-5 overflow-y-auto">
-          <UCarousel v-slot="{ item }" :items="selectedDetail?.images.length
-              ? selectedDetail?.images
-              : [`/images/no-image-placeholder.svg`]
-            " class="w-full max-w-xs mx-auto" arrows>
-            <div class="flex justify-center items-center min-h-64">
-              <NuxtImg :src="item" :alt="selectedDetail?.name || 'Project screenshot'" class="max-w-full max-h-64 object-contain rounded-lg"
-                style="height: auto; width: auto" />
-            </div>
-          </UCarousel>
-          <div class="text-neutral-300 mb-4">
-            {{ selectedDetail?.description }}
-          </div>
-          <div class="flex flex-wrap gap-2 mb-4">
-            <UBadge v-for="stack in selectedDetail?.stacks" :key="stack.id" class="mt-2 mr-1" :label="stack.name"
-              color="primary" size="sm" variant="subtle" />
-          </div>
-          <!-- <UCarousel
-          v-slot="{ item }"
-          :items="selectedDetail?.images"
-          class="w-full mx-auto h-64"
-          arrows
-          auto-height
+
+    <!-- Error State -->
+    <div
+      v-else-if="portfolioError"
+      class="mt-8 rounded-xl border border-line bg-surface p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div>
+        <h2 class="text-lg font-bold text-ink">
+          Unable to load portfolio projects
+        </h2>
+        <p class="text-sm text-muted mt-1">
+          An error occurred while reading the project list.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="min-h-11 px-5 rounded-lg bg-accent text-accent-fg hover:bg-accent-hover transition-colors duration-200 text-sm font-semibold cursor-pointer"
+        @click="refreshPortfolios()"
+      >
+        Try again
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      v-else-if="displayedPortfolio.length === 0"
+      class="mt-8 rounded-xl border border-line bg-surface p-8 sm:p-10 text-center"
+    >
+      <h2 class="text-lg font-bold text-ink">
+        No projects match the selected filters
+      </h2>
+      <p class="text-base text-muted mt-2 max-w-[48ch] mx-auto">
+        No portfolio items combine the selected role and tech stack filters. Reset the filters to view all {{ listPortfolio.length }} projects.
+      </p>
+      <button
+        type="button"
+        class="mt-5 min-h-11 px-5 rounded-lg bg-accent text-accent-fg hover:bg-accent-hover transition-colors duration-200 text-sm font-semibold cursor-pointer"
+        @click="resetFilters"
+      >
+        Reset filters
+      </button>
+    </div>
+
+    <!-- Portfolio Grid -->
+    <TransitionGroup
+      v-else
+      name="list"
+      tag="div"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8"
+    >
+      <article
+        v-for="(item, index) in displayedPortfolio"
+        :key="item.id"
+        class="rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden flex flex-col"
+        @pointermove="onSpotlightMove"
+        @pointerleave="onSpotlightLeave"
+      >
+        <button
+          type="button"
+          class="text-left group cursor-pointer flex flex-col grow"
+          @click="openDetail(item)"
         >
-          <NuxtImg
-            :src="item"
-            class="w-full h-full object-contain rounded-lg mb-4"
-          />
-        </UCarousel> -->
+          <div class="w-full px-5 py-2.5 border-b border-line bg-band flex items-center justify-between gap-2 font-mono text-xs text-muted">
+            <span class="text-accent font-medium">{{ String(index + 1).padStart(2, "0") }}</span>
+            <span>{{ item.project_type }} · {{ item.role }}</span>
+          </div>
+
+          <div class="aspect-video w-full bg-subtle overflow-hidden border-b border-line">
+            <NuxtImg
+              :src="item.images[0] || '/images/no-image-placeholder.svg'"
+              :alt="item.name"
+              width="640"
+              height="360"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+
+          <div class="p-6 pb-4 flex flex-col grow w-full">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-ink group-hover:text-accent transition-colors duration-200">
+              {{ item.name }}
+            </h2>
+            <p class="text-sm sm:text-base leading-relaxed text-muted mt-2 line-clamp-2">
+              {{ item.description }}
+            </p>
+          </div>
+        </button>
+
+        <div class="px-6 pb-5 pt-3 mt-auto border-t border-line flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span
+              v-for="stack in item.stacks.slice(0, 4)"
+              :key="stack.id"
+              class="rounded-md border border-line bg-subtle px-2 py-0.5 text-xs font-mono text-ink"
+            >
+              {{ stack.name }}
+            </span>
+            <span
+              v-if="item.stacks.length > 4"
+              class="text-xs font-mono text-muted pl-1"
+            >
+              +{{ item.stacks.length - 4 }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover transition-colors duration-200 cursor-pointer"
+              @click="openDetail(item)"
+            >
+              <span>Details</span>
+            </button>
+
+            <a
+              v-if="item.url"
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink transition-colors duration-200"
+            >
+              <span>Live site</span>
+              <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
+            </a>
+          </div>
         </div>
-        <UButton label="Close" class="m-4 justify-center" color="neutral" variant="outline"
-          @click="displayModal = false" />
-      </template>
-    </UModal>
-  </UContainer>
+      </article>
+    </TransitionGroup>
+
+    </div>
+    <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
+  </div>
 </template>
