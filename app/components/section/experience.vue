@@ -32,7 +32,7 @@ const listCompany: CompanyExperience[] = [
   },
   {
     id: "pt-kita-semua-satu",
-    name: "PT Kita Semua Satu",
+    name: "Meda Technology",
     url: "https://www.meda.technology/",
     role: "Frontend Developer",
     location: "Sleman, D.I Yogyakarta",
@@ -45,7 +45,7 @@ const listCompany: CompanyExperience[] = [
   },
   {
     id: "pt-privy-identitas-digital",
-    name: "PT Privy Identitas Digital",
+    name: "Privy",
     url: "https://privy.id/",
     role: "Frontend Engineer",
     location: "Sleman, D.I Yogyakarta",
@@ -58,7 +58,7 @@ const listCompany: CompanyExperience[] = [
   },
   {
     id: "pt-sprint-asia-technology",
-    name: "PT Sprint Asia Technology",
+    name: "Sprint Asia Technology",
     url: "https://www.sprintasia.co.id/",
     role: "Frontend Developer",
     location: "Malang, East Java",
