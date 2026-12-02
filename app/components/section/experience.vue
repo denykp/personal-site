@@ -139,7 +139,7 @@ const openDetail = (item: PortfolioData) => {
             Professional Experience
           </h1>
           <p class="text-base leading-relaxed text-muted max-w-[58ch] mt-3">
-            Over 10 years shipping enterprise desktop systems, digital signature workflows, payment platforms, and omnichannel dashboards.
+            Over 10 years shipping production software, from enterprise desktop apps and payment platforms to digital signature, loyalty, and omnichannel web applications.
           </p>
         </div>
 

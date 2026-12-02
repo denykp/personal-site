@@ -15,7 +15,7 @@ interface FilterOptionItem {
 useSeoMeta({
   title: "Portfolio",
   description:
-    "Selected web and desktop applications built by Deny Kristianto Pamuji across enterprise dashboards, financial systems, and personal tools.",
+    "Selected web and desktop applications built by Deny Kristianto Pamuji across enterprise dashboards, payment platforms, digital signatures, and personal tools.",
 });
 
 const filter = ref({
