@@ -43,11 +43,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate static site and check links
+        env:
+          NO_COLOR: "1"
         run: |
           set -o pipefail
-          pnpm run generate | tee generate.log
-          grep -q "Total errors: 0" generate.log
-          grep -q "Total warnings: 0" generate.log
+          pnpm run generate 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          sed -E 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/generate.log" > "$RUNNER_TEMP/generate-clean.log"
+          grep -q "Total errors: 0" "$RUNNER_TEMP/generate-clean.log"
+          grep -q "Total warnings: 0" "$RUNNER_TEMP/generate-clean.log"
 
       - name: Verify SEO, sitemap, and redirect outputs
         run: pnpm run verify:seo
@@ -56,6 +59,7 @@ jobs:
         env:
           NITRO_PRESET: cloudflare_pages
         run: |
+          rm -rf dist .output
           pnpm run build
           test -f dist/_routes.json
           test -e dist/_worker.js
