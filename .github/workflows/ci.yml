@@ -63,3 +63,4 @@ jobs:
           pnpm run build
           test -f dist/_routes.json
           test -e dist/_worker.js
+          node scripts/verify-seo-output.mjs dist

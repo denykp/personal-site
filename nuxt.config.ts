@@ -62,6 +62,12 @@ export default defineNuxtConfig({
     secretKey: "",
   },
   // 🚀 Full Static Site Generation
+  nitro: {
+    prerender: {
+      crawlLinks: true,
+      routes: ["/", "/robots.txt"],
+    },
+  },
   routeRules: {
     // Prerender all routes
     "/**": { prerender: true },
@@ -71,6 +77,7 @@ export default defineNuxtConfig({
     disallow: ["/admin"],
   },
   sitemap: {
+    zeroRuntime: true,
     exclude: ["/admin/**"],
   },
   ogImage: {

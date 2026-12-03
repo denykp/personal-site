@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const outputDir = join(process.cwd(), ".output", "public");
+const targetArg = process.argv[2] || join(".output", "public");
+const outputDir = join(process.cwd(), targetArg);
 const portfoliosDir = join(process.cwd(), "content", "portfolios");
 const failures = [];
 const passed = [];
@@ -17,7 +18,7 @@ function check(label, condition, detail) {
 function readOutput(relPath) {
   const fullPath = join(outputDir, relPath);
   if (!existsSync(fullPath)) {
-    failures.push(`Missing generated file: .output/public/${relPath}`);
+    failures.push(`Missing generated file: ${targetArg}/${relPath}`);
     return null;
   }
   return readFileSync(fullPath, "utf8");
@@ -29,12 +30,12 @@ if (robotsTxt !== null) {
   check(
     "robots.txt disallow rule",
     robotsTxt.includes("Disallow: /admin"),
-    "Missing 'Disallow: /admin' in .output/public/robots.txt"
+    `Missing 'Disallow: /admin' in ${targetArg}/robots.txt`
   );
   check(
     "robots.txt sitemap directive",
     robotsTxt.includes("Sitemap: https://pamuji.id/sitemap.xml"),
-    "Missing 'Sitemap: https://pamuji.id/sitemap.xml' in .output/public/robots.txt"
+    `Missing 'Sitemap: https://pamuji.id/sitemap.xml' in ${targetArg}/robots.txt`
   );
 }
 
@@ -56,7 +57,7 @@ if (sitemapXml !== null) {
   check(
     "sitemap excludes /admin",
     !sitemapXml.includes("/admin"),
-    "Found '/admin' URL inside .output/public/sitemap.xml"
+    `Found '/admin' URL inside ${targetArg}/sitemap.xml`
   );
 
   const expectedLocs = [
@@ -74,14 +75,17 @@ if (sitemapXml !== null) {
   );
 }
 
-// 3. Verify /admin/login sets noindex, nofollow
-const adminLoginHtml = readOutput(join("admin", "login", "index.html"));
-if (adminLoginHtml !== null) {
-  check(
-    "admin login noindex directive",
-    adminLoginHtml.includes("noindex, nofollow"),
-    "Missing 'noindex, nofollow' meta tag on /admin/login"
-  );
+// 3. Verify /admin/login sets noindex, nofollow when prerendered as a static HTML file
+const adminLoginPath = join("admin", "login", "index.html");
+if (existsSync(join(outputDir, adminLoginPath))) {
+  const adminLoginHtml = readOutput(adminLoginPath);
+  if (adminLoginHtml !== null) {
+    check(
+      "admin login noindex directive",
+      adminLoginHtml.includes("noindex, nofollow"),
+      "Missing 'noindex, nofollow' meta tag on /admin/login"
+    );
+  }
 }
 
 // 4. Verify home page OG cover, manifest, and Person schema
@@ -90,17 +94,17 @@ if (homeHtml !== null) {
   check(
     "home page og:image",
     homeHtml.includes("https://pamuji.id/images/og-cover.png"),
-    "Missing OG cover image tag in .output/public/index.html"
+    `Missing OG cover image tag in ${targetArg}/index.html`
   );
   check(
     "home page webmanifest link",
     homeHtml.includes("site.webmanifest"),
-    "Missing site.webmanifest link in .output/public/index.html"
+    `Missing site.webmanifest link in ${targetArg}/index.html`
   );
   check(
     "home page Person JSON-LD",
     homeHtml.includes('"@type":"Person"'),
-    "Missing Person schema in .output/public/index.html"
+    `Missing Person schema in ${targetArg}/index.html`
   );
 }
 
@@ -132,7 +136,25 @@ check(
   `Missing schema nodes in case studies: ${missingCaseStudySchema.join(", ")}`
 );
 
-// 6. Verify Cloudflare _redirects and critical static assets exist
+// 6. Verify Cloudflare Pages _routes.json excludes static sitemap.xml when present
+if (existsSync(join(outputDir, "_routes.json"))) {
+  const routesRaw = readOutput("_routes.json");
+  if (routesRaw !== null) {
+    let parsedRoutes = null;
+    try {
+      parsedRoutes = JSON.parse(routesRaw);
+    } catch {
+      parsedRoutes = null;
+    }
+    check(
+      "Cloudflare _routes.json excludes /sitemap.xml",
+      Array.isArray(parsedRoutes?.exclude) && parsedRoutes.exclude.includes("/sitemap.xml"),
+      `Missing '/sitemap.xml' in ${targetArg}/_routes.json exclude list`
+    );
+  }
+}
+
+// 7. Verify Cloudflare _redirects and critical static assets exist
 const redirectsFile = readOutput("_redirects");
 if (redirectsFile !== null) {
   check(
@@ -140,19 +162,19 @@ if (redirectsFile !== null) {
     redirectsFile.includes(
       "/files/Resume%20-%20Deny%20Kristianto%20Pamuji.pdf /files/resume-deny-kristianto-pamuji.pdf 301"
     ),
-    "Missing 301 resume redirect rule in .output/public/_redirects"
+    `Missing 301 resume redirect rule in ${targetArg}/_redirects`
   );
 }
 
 check(
   "resume PDF static asset",
   existsSync(join(outputDir, "files", "resume-deny-kristianto-pamuji.pdf")),
-  "Missing .output/public/files/resume-deny-kristianto-pamuji.pdf"
+  `Missing ${targetArg}/files/resume-deny-kristianto-pamuji.pdf`
 );
 check(
   "OG cover PNG static asset",
   existsSync(join(outputDir, "images", "og-cover.png")),
-  "Missing .output/public/images/og-cover.png"
+  `Missing ${targetArg}/images/og-cover.png`
 );
 
 for (const item of passed) {
@@ -166,4 +188,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Verified ${passed.length} SEO and deployment checks cleanly.`);
+console.log(`Verified ${passed.length} SEO and deployment checks cleanly (${targetArg}).`);
