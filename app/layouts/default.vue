@@ -23,6 +23,11 @@ const listMenu = [
 const route = useRoute();
 const colorMode = useColorMode();
 
+const isActiveMenu = (path: string) => {
+  if (path === "/") return route.path === "/";
+  return route.path === path || route.path.startsWith(`${path}/`);
+};
+
 const isDark = computed(() => colorMode.value === "dark");
 
 const toggleColorMode = () => {
@@ -90,10 +95,10 @@ onUnmounted(() => {
               v-for="menu in listMenu"
               :key="menu.path"
               :to="menu.path"
-              :aria-current="route.path === menu.path ? 'page' : undefined"
+              :aria-current="isActiveMenu(menu.path) ? 'page' : undefined"
               class="min-h-11 px-3.5 inline-flex items-center gap-1.5 text-sm rounded-lg transition-colors duration-200 border-b-2"
               :class="
-                route.path === menu.path
+                isActiveMenu(menu.path)
                   ? 'text-accent font-semibold bg-accent-tint border-accent'
                   : 'text-muted font-medium border-transparent hover:text-ink hover:bg-subtle'
               "
@@ -151,10 +156,10 @@ onUnmounted(() => {
           v-for="menu in listMenu"
           :key="menu.path"
           :to="menu.path"
-          :aria-current="route.path === menu.path ? 'page' : undefined"
+          :aria-current="isActiveMenu(menu.path) ? 'page' : undefined"
           class="min-h-14 flex flex-col items-center justify-center gap-1 text-xs border-t-2 transition-colors duration-200"
           :class="
-            route.path === menu.path
+            isActiveMenu(menu.path)
               ? 'text-accent font-semibold border-accent bg-accent-tint'
               : 'text-muted font-medium border-transparent hover:text-ink'
           "
