@@ -195,7 +195,16 @@ const closeModal = () => {
           </div>
         </div>
 
-        <div class="p-4 sm:px-6 border-t border-line flex justify-end">
+        <div class="p-4 sm:px-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
+          <NuxtLink
+            :to="`/portfolio/${project.id}`"
+            class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-accent hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-1.5 text-sm font-semibold"
+            @click="closeModal"
+          >
+            <span>Open full page</span>
+            <UIcon name="heroicons:arrow-right-20-solid" class="w-4 h-4" aria-hidden="true" />
+          </NuxtLink>
+
           <button
             type="button"
             class="min-h-11 px-5 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 text-sm font-medium cursor-pointer"

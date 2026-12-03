@@ -15,8 +15,17 @@ interface FilterOptionItem {
 useSeoMeta({
   title: "Portfolio",
   description:
-    "Selected web and desktop applications built by Deny Kristianto Pamuji across enterprise dashboards, financial systems, and personal tools.",
+    "Selected web and desktop applications built by Deny Kristianto Pamuji across enterprise dashboards, payment platforms, digital signatures, and personal tools.",
 });
+
+useSchemaOrg([
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "Home", item: "/" },
+      { name: "Portfolio" },
+    ],
+  }),
+]);
 
 const filter = ref({
   role: "All",
@@ -511,13 +520,17 @@ const selectUi = {
           </div>
 
           <div class="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover transition-colors duration-200 cursor-pointer"
-              @click="openDetail(item)"
+            <NuxtLink
+              :to="`/portfolio/${item.id}`"
+              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover transition-colors duration-200 group"
             >
-              <span>Details</span>
-            </button>
+              <span>Case study</span>
+              <UIcon
+                name="heroicons:arrow-right-20-solid"
+                class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </NuxtLink>
 
             <a
               v-if="item.url"

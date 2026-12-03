@@ -5,7 +5,7 @@ import type { PortfolioData, StackData } from "~~/shared/types";
 useSeoMeta({
   title: "Fullstack Software Engineer",
   description:
-    "Portfolio of Deny Kristianto Pamuji, Fullstack Software Engineer with 10+ years of experience building production web applications with Vue, Nuxt, React, Next.js, and Node.js.",
+    "Portfolio of Deny Kristianto Pamuji, Fullstack Software Engineer with 10+ years shipping production software, focused on Vue, Nuxt, React, Next.js, and Node.js.",
 });
 
 const { getListStack, getListPortfolio } = useApiPublic();
@@ -274,7 +274,7 @@ const listSocialMedia = [
             A / Definition
           </div>
           <p class="text-sm sm:text-base text-ink mt-2 max-w-[32ch]">
-            Building production web applications and modular UI systems since 2013.
+            Shipping production software since 2013, from enterprise desktop apps to modern web applications.
           </p>
         </div>
 
@@ -306,7 +306,7 @@ const listSocialMedia = [
             </NuxtLink>
 
             <a
-              href="/files/Resume - Deny Kristianto Pamuji.pdf"
+              href="/files/resume-deny-kristianto-pamuji.pdf"
               download="Resume - Deny Kristianto Pamuji.pdf"
               target="_blank"
               rel="noopener noreferrer"

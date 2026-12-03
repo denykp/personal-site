@@ -4,8 +4,15 @@ export default defineNuxtConfig({
     head: {
       titleTemplate: "Deny Kristianto Pamuji | %s",
       // title: "Deny Kristianto Pamuji",
+      meta: [
+        { name: "theme-color", content: "#0A101F" },
+      ],
       link: [
         { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "192x192", href: "/android-chrome-192x192.png" },
+        { rel: "icon", type: "image/png", sizes: "512x512", href: "/android-chrome-512x512.png" },
+        { rel: "apple-touch-icon", sizes: "192x192", href: "/android-chrome-192x192.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
       ],
     },
     pageTransition: { name: "page", mode: "out-in" },
@@ -13,7 +20,8 @@ export default defineNuxtConfig({
   site: {
     url: "https://pamuji.id",
     name: "Deny Kristianto Pamuji",
-    description: "Portfolio of Deny Kristianto Pamuji, a Fullstack Software Engineer.",
+    description:
+      "Portfolio of Deny Kristianto Pamuji, Fullstack Software Engineer shipping production software since 2013 across desktop and modern web applications.",
     defaultLocale: "en",
   },
   css: ["~/assets/css/main.css"],
@@ -57,6 +65,13 @@ export default defineNuxtConfig({
   routeRules: {
     // Prerender all routes
     "/**": { prerender: true },
+    "/admin/**": { robots: false },
+  },
+  robots: {
+    disallow: ["/admin"],
+  },
+  sitemap: {
+    exclude: ["/admin/**"],
   },
   ogImage: {
     enabled: false,

@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - development
+  pull_request:
+    branches:
+      - master
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Build & SEO
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate static site and check links
+        env:
+          NO_COLOR: "1"
+        run: |
+          set -o pipefail
+          pnpm run generate 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          sed -E 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/generate.log" > "$RUNNER_TEMP/generate-clean.log"
+          grep -q "Total errors: 0" "$RUNNER_TEMP/generate-clean.log"
+          grep -q "Total warnings: 0" "$RUNNER_TEMP/generate-clean.log"
+
+      - name: Verify SEO, sitemap, and redirect outputs
+        run: pnpm run verify:seo
+
+      - name: Verify Cloudflare Pages build
+        env:
+          NITRO_PRESET: cloudflare_pages
+        run: |
+          rm -rf dist .output
+          pnpm run build
+          test -f dist/_routes.json
+          test -e dist/_worker.js
