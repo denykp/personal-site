@@ -5,7 +5,7 @@ import type { PortfolioData, StackData } from "~~/shared/types";
 useSeoMeta({
   title: "Fullstack Software Engineer",
   description:
-    "Portfolio of Deny Kristianto Pamuji, Fullstack Software Engineer with 10+ years shipping production software, focused on Vue, Nuxt, React, Next.js, and Node.js.",
+    "Deny Kristianto Pamuji, Fullstack Software Engineer, web developer, and programmer with 10+ years shipping Vue, Nuxt, React, Next.js, and Node.js apps.",
 });
 
 const { getListStack, getListPortfolio } = useApiPublic();

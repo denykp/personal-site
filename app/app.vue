@@ -11,11 +11,12 @@ useSeoMeta({
 useSchemaOrg([
   definePerson({
     name: "Deny Kristianto Pamuji",
+    alternateName: "Deny Pamuji",
     givenName: "Deny Kristianto",
     familyName: "Pamuji",
     jobTitle: "Fullstack Software Engineer",
     description:
-      "Fullstack Software Engineer with 10+ years shipping production software, focused on Vue, Nuxt, React, Next.js, and Node.js.",
+      "Deny Kristianto Pamuji, Fullstack Software Engineer, web developer, and programmer with 10+ years shipping Vue, Nuxt, React, Next.js, and Node.js apps.",
     url: "https://pamuji.id",
     email: "mailto:deny@pamuji.id",
     image: "https://pamuji.id/images/profile-picture-compressed.webp",
@@ -30,6 +31,8 @@ useSchemaOrg([
       url: "https://qontak.com/",
     },
     knowsAbout: [
+      "Web Development",
+      "Software Engineering",
       "Vue.js",
       "Nuxt.js",
       "React.js",

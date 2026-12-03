@@ -21,7 +21,7 @@ export default defineNuxtConfig({
     url: "https://pamuji.id",
     name: "Deny Kristianto Pamuji",
     description:
-      "Portfolio of Deny Kristianto Pamuji, Fullstack Software Engineer shipping production software since 2013 across desktop and modern web applications.",
+      "Deny Kristianto Pamuji, Fullstack Software Engineer, web developer, and programmer shipping production desktop and modern web applications since 2013.",
     defaultLocale: "en",
   },
   css: ["~/assets/css/main.css"],
