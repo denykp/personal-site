@@ -144,7 +144,7 @@ const openDetail = (item: PortfolioData) => {
         </div>
 
         <a
-          href="/files/Resume - Deny Kristianto Pamuji.pdf"
+          href="/files/resume-deny-kristianto-pamuji.pdf"
           download="Resume - Deny Kristianto Pamuji.pdf"
           target="_blank"
           rel="noopener noreferrer"
