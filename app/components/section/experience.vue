@@ -119,6 +119,7 @@ const getCompanyStacks = (companyId: string): StackData[] => {
 
 const displayModal = ref(false);
 const selectedDetail = ref<PortfolioData | null>(null);
+const { isResumeOpen, openResume } = useResumeModal();
 
 const openDetail = (item: PortfolioData) => {
   selectedDetail.value = item;
@@ -143,16 +144,14 @@ const openDetail = (item: PortfolioData) => {
           </p>
         </div>
 
-        <a
-          href="/files/resume-deny-kristianto-pamuji.pdf"
-          download="Resume - Deny Kristianto Pamuji.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="min-h-11 px-5 rounded-lg bg-accent text-accent-fg hover:bg-accent-hover transition-colors duration-200 inline-flex items-center gap-2 text-sm font-semibold shrink-0 self-start sm:self-auto"
+        <button
+          type="button"
+          class="min-h-11 px-5 rounded-lg bg-accent text-accent-fg hover:bg-accent-hover transition-colors duration-200 inline-flex items-center gap-2 text-sm font-semibold shrink-0 self-start sm:self-auto cursor-pointer"
+          @click="openResume"
         >
-          <UIcon name="heroicons:arrow-down-tray" class="w-4 h-4" />
-          <span>Download Resume</span>
-        </a>
+          <UIcon name="heroicons:document-text" class="w-4 h-4" aria-hidden="true" />
+          <span>View Resume</span>
+        </button>
       </div>
     </header>
 
@@ -267,5 +266,6 @@ const openDetail = (item: PortfolioData) => {
     </div>
 
     <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
+    <ResumePreviewModal v-model:open="isResumeOpen" />
   </div>
 </template>

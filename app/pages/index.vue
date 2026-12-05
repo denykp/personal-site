@@ -119,6 +119,7 @@ const supportingProjects = computed(() => featuredPortfolios.value.slice(1, 3));
 
 const displayModal = ref(false);
 const selectedDetail = ref<PortfolioData | null>(null);
+const { isResumeOpen, openResume } = useResumeModal();
 
 const openDetail = (item: PortfolioData) => {
   selectedDetail.value = item;
@@ -305,16 +306,14 @@ const listSocialMedia = [
               />
             </NuxtLink>
 
-            <a
-              href="/files/resume-deny-kristianto-pamuji.pdf"
-              download="Resume - Deny Kristianto Pamuji.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium"
+            <button
+              type="button"
+              class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium cursor-pointer"
+              @click="openResume"
             >
-              <UIcon name="heroicons:arrow-down-tray" class="w-4 h-4" />
-              <span>Download Resume</span>
-            </a>
+              <UIcon name="heroicons:document-text" class="w-4 h-4" aria-hidden="true" />
+              <span>View Resume</span>
+            </button>
           </div>
         </div>
       </div>
@@ -841,5 +840,6 @@ const listSocialMedia = [
     </section>
 
     <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
+    <ResumePreviewModal v-model:open="isResumeOpen" />
   </div>
 </template>
