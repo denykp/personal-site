@@ -27,9 +27,14 @@ useSchemaOrg([
   }),
 ]);
 
+const route = useRoute();
+const router = useRouter();
+const routeStacks = Array.isArray(route.query.stack)
+  ? route.query.stack
+  : typeof route.query.stack === "string" ? [route.query.stack] : [];
 const filter = ref({
-  role: "All",
-  stacks: ["All"] as string[],
+  role: typeof route.query.role === "string" ? route.query.role : "All",
+  stacks: routeStacks.length ? routeStacks : ["All"],
 });
 
 const roleNames = ["Frontend", "Backend", "Fullstack", "Fullstack Desktop"];
@@ -222,6 +227,25 @@ const resetFilters = () => {
   filter.value.stacks = ["All"];
 };
 
+watch(filter, (value) => {
+  const query = { ...route.query };
+  if (value.role === "All") delete query.role;
+  else query.role = value.role;
+  delete query.stack;
+  const stacks = value.stacks.filter((item) => item !== "All");
+  if (stacks.length === 1) query.stack = stacks[0];
+  else if (stacks.length > 1) query.stack = stacks;
+  router.replace({ query });
+}, { deep: true });
+
+watch(() => route.query, (query) => {
+  filter.value.role = typeof query.role === "string" ? query.role : "All";
+  const stacks = Array.isArray(query.stack)
+    ? query.stack.filter((item): item is string => typeof item === "string")
+    : typeof query.stack === "string" ? [query.stack] : [];
+  filter.value.stacks = stacks.length ? stacks : ["All"];
+}, { deep: true });
+
 watch(
   () => filter.value.stacks,
   (newVal, oldVal) => {
@@ -240,13 +264,7 @@ watch(
   { deep: true }
 );
 
-const displayModal = ref(false);
-const selectedDetail = ref<PortfolioData | null>(null);
-
-const openDetail = (item: PortfolioData) => {
-  selectedDetail.value = item;
-  displayModal.value = true;
-};
+const projectDetailTo = (id: string) => ({ path: `/portfolio/${id}`, query: route.query });
 
 const selectUi = {
   content: "bg-surface border border-line-strong rounded-lg shadow-lg min-w-64 max-h-72",
@@ -471,10 +489,9 @@ const selectUi = {
         @pointermove="onSpotlightMove"
         @pointerleave="onSpotlightLeave"
       >
-        <button
-          type="button"
+        <NuxtLink
+          :to="projectDetailTo(item.id)"
           class="text-left group cursor-pointer flex flex-col grow"
-          @click="openDetail(item)"
         >
           <div class="w-full px-5 py-2.5 border-b border-line bg-band flex items-center justify-between gap-2 font-mono text-xs text-muted">
             <span class="text-accent font-medium">{{ String(index + 1).padStart(2, "0") }}</span>
@@ -500,7 +517,7 @@ const selectUi = {
               {{ item.description }}
             </p>
           </div>
-        </button>
+        </NuxtLink>
 
         <div class="px-6 pb-5 pt-3 mt-auto border-t border-line flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -521,7 +538,7 @@ const selectUi = {
 
           <div class="flex items-center gap-3 shrink-0">
             <NuxtLink
-              :to="`/portfolio/${item.id}`"
+              :to="projectDetailTo(item.id)"
               class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover transition-colors duration-200 group"
             >
               <span>Case study</span>
@@ -548,6 +565,5 @@ const selectUi = {
     </TransitionGroup>
 
     </div>
-    <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
   </div>
 </template>

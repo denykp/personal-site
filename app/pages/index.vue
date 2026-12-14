@@ -117,14 +117,8 @@ const featuredPortfolios = computed(() => {
 const leadProject = computed(() => featuredPortfolios.value[0] || null);
 const supportingProjects = computed(() => featuredPortfolios.value.slice(1, 3));
 
-const displayModal = ref(false);
-const selectedDetail = ref<PortfolioData | null>(null);
 const { isResumeOpen, openResume } = useResumeModal();
-
-const openDetail = (item: PortfolioData) => {
-  selectedDetail.value = item;
-  displayModal.value = true;
-};
+const portfolioStackTo = (id: string) => ({ path: "/portfolio", query: { stack: id } });
 
 const hasLogo = (logo: string | undefined): boolean => {
   return !!logo && logo !== "undefined" && logo.trim() !== "";
@@ -523,10 +517,9 @@ const listSocialMedia = [
         <div v-else>
           <!-- Lead Viewport Card -->
           <RevealOnScroll :delay="80">
-            <button
-              type="button"
+            <NuxtLink
+              :to="`/portfolio/${leadProject.id}`"
               class="w-full text-left grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden cursor-pointer group"
-              @click="openDetail(leadProject)"
               @pointermove="onSpotlightMove"
               @pointerleave="onSpotlightLeave"
             >
@@ -579,7 +572,7 @@ const listSocialMedia = [
                   </div>
                 </div>
               </div>
-            </button>
+            </NuxtLink>
           </RevealOnScroll>
 
           <!-- Supporting Editorial Rows (02, 03) -->
@@ -592,10 +585,9 @@ const listSocialMedia = [
               :key="item.id"
               :delay="100 + index * 80"
             >
-              <button
-                type="button"
+              <NuxtLink
+                :to="`/portfolio/${item.id}`"
                 class="w-full text-left py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg hover:bg-band hover:translate-x-1 transition-all duration-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center cursor-pointer group"
-                @click="openDetail(item)"
               >
                 <div class="lg:col-span-1 font-mono text-sm font-semibold text-accent">
                   0{{ index + 2 }}
@@ -648,7 +640,7 @@ const listSocialMedia = [
                     />
                   </span>
                 </div>
-              </button>
+              </NuxtLink>
             </RevealOnScroll>
           </div>
         </div>
@@ -705,12 +697,10 @@ const listSocialMedia = [
         <template v-else>
           <RevealOnScroll :delay="60">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-              <a
+              <NuxtLink
                 v-for="item in coreStacks"
                 :key="item.id"
-                :href="item.url"
-                target="_blank"
-                rel="noopener noreferrer"
+                :to="portfolioStackTo(item.id)"
                 class="rounded-lg border border-line border-t-2 border-t-accent bg-surface surface-elevated card-spotlight card-lift hover:bg-subtle p-4 sm:p-5 flex items-center gap-3.5"
                 @pointermove="onSpotlightMove"
                 @pointerleave="onSpotlightLeave"
@@ -742,7 +732,7 @@ const listSocialMedia = [
                     CORE
                   </div>
                 </div>
-              </a>
+              </NuxtLink>
             </div>
           </RevealOnScroll>
 
@@ -763,12 +753,10 @@ const listSocialMedia = [
                 </div>
 
                 <div class="lg:col-span-8 flex flex-wrap gap-2.5">
-                  <a
+                  <NuxtLink
                     v-for="item in group.items"
                     :key="item.id"
-                    :href="item.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    :to="portfolioStackTo(item.id)"
                     class="min-h-11 px-3 py-2 rounded-md border border-line bg-surface hover:border-line-strong hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium text-ink"
                   >
                     <span
@@ -785,7 +773,7 @@ const listSocialMedia = [
                       />
                     </span>
                     <span>{{ item.name }}</span>
-                  </a>
+                  </NuxtLink>
                 </div>
               </div>
             </RevealOnScroll>
@@ -839,7 +827,6 @@ const listSocialMedia = [
       </div>
     </section>
 
-    <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
     <ResumePreviewModal v-model:open="isResumeOpen" />
   </div>
 </template>
