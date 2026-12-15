@@ -2,6 +2,7 @@
 import useApiPublic from "~/composables/api/useApiPublic";
 
 const route = useRoute();
+const router = useRouter();
 const { getListPortfolio } = useApiPublic();
 const { data: dataPortfolio } = await getListPortfolio();
 
@@ -132,6 +133,19 @@ const nextProject = computed(() => {
   }
   return projects.value[projectIndex.value + 1] || null;
 });
+
+const goBack = () => {
+  const backTarget = router.options.history.state?.back;
+  if (
+    typeof backTarget === "string" &&
+    backTarget.startsWith("/") &&
+    !backTarget.startsWith("//")
+  ) {
+    router.back();
+    return;
+  }
+  router.push("/portfolio");
+};
 </script>
 
 <template>
@@ -162,13 +176,14 @@ const nextProject = computed(() => {
           </div>
 
           <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <NuxtLink
-              to="/portfolio"
-              class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium"
+            <button
+              type="button"
+              class="min-h-11 px-4 rounded-lg border border-line-strong bg-surface text-ink hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium cursor-pointer"
+              @click="goBack"
             >
               <UIcon name="heroicons:arrow-left-20-solid" class="w-4 h-4" aria-hidden="true" />
-              <span>All Projects</span>
-            </NuxtLink>
+              <span>Back</span>
+            </button>
 
             <a
               v-if="project.url"
