@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import useApiPublic from "~/composables/api/useApiPublic";
-import type { PortfolioData, StackData } from "~~/shared/types";
+import type { StackData } from "~~/shared/types";
 
 useSeoMeta({
   title: "Fullstack Software Engineer",
@@ -117,14 +117,8 @@ const featuredPortfolios = computed(() => {
 const leadProject = computed(() => featuredPortfolios.value[0] || null);
 const supportingProjects = computed(() => featuredPortfolios.value.slice(1, 3));
 
-const displayModal = ref(false);
-const selectedDetail = ref<PortfolioData | null>(null);
 const { isResumeOpen, openResume } = useResumeModal();
-
-const openDetail = (item: PortfolioData) => {
-  selectedDetail.value = item;
-  displayModal.value = true;
-};
+const portfolioStackTo = (id: string) => ({ path: "/portfolio", query: { stack: id } });
 
 const hasLogo = (logo: string | undefined): boolean => {
   return !!logo && logo !== "undefined" && logo.trim() !== "";
@@ -523,10 +517,9 @@ const listSocialMedia = [
         <div v-else>
           <!-- Lead Viewport Card -->
           <RevealOnScroll :delay="80">
-            <button
-              type="button"
-              class="w-full text-left grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden cursor-pointer group"
-              @click="openDetail(leadProject)"
+            <NuxtLink
+              :to="`/portfolio/${leadProject.id}`"
+              class="w-full grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden group"
               @pointermove="onSpotlightMove"
               @pointerleave="onSpotlightLeave"
             >
@@ -538,7 +531,7 @@ const listSocialMedia = [
                 <div class="aspect-video w-full overflow-hidden grow">
                   <NuxtImg
                     :src="leadProject.images[0] || '/images/no-image-placeholder.svg'"
-                    :alt="leadProject.name"
+                    alt=""
                     width="800"
                     height="450"
                     class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -575,11 +568,12 @@ const listSocialMedia = [
                     <UIcon
                       name="heroicons:arrow-right-20-solid"
                       class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
                     />
                   </div>
                 </div>
               </div>
-            </button>
+            </NuxtLink>
           </RevealOnScroll>
 
           <!-- Supporting Editorial Rows (02, 03) -->
@@ -592,10 +586,9 @@ const listSocialMedia = [
               :key="item.id"
               :delay="100 + index * 80"
             >
-              <button
-                type="button"
-                class="w-full text-left py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg hover:bg-band hover:translate-x-1 transition-all duration-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center cursor-pointer group"
-                @click="openDetail(item)"
+              <NuxtLink
+                :to="`/portfolio/${item.id}`"
+                class="w-full py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg hover:bg-band hover:translate-x-1 transition-all duration-200 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center group"
               >
                 <div class="lg:col-span-1 font-mono text-sm font-semibold text-accent">
                   0{{ index + 2 }}
@@ -604,7 +597,7 @@ const listSocialMedia = [
                 <div class="lg:col-span-4 aspect-video rounded-lg border border-line bg-subtle overflow-hidden">
                   <NuxtImg
                     :src="item.images[0] || '/images/no-image-placeholder.svg'"
-                    :alt="item.name"
+                    alt=""
                     width="640"
                     height="360"
                     loading="lazy"
@@ -645,10 +638,11 @@ const listSocialMedia = [
                     <UIcon
                       name="heroicons:arrow-right-20-solid"
                       class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
                     />
                   </span>
                 </div>
-              </button>
+              </NuxtLink>
             </RevealOnScroll>
           </div>
         </div>
@@ -668,7 +662,7 @@ const listSocialMedia = [
               Stack &amp; Architecture
             </h2>
             <p class="text-base leading-relaxed text-muted mt-2 max-w-[58ch]">
-              Core frontend frameworks paired with the backend runtimes, state libraries, and relational databases used across production systems.
+              Core frontend frameworks paired with the backend runtimes, state libraries, and relational databases used across production systems. Select any technology to filter matching projects.
             </p>
           </div>
         </RevealOnScroll>
@@ -705,12 +699,11 @@ const listSocialMedia = [
         <template v-else>
           <RevealOnScroll :delay="60">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-              <a
+              <NuxtLink
                 v-for="item in coreStacks"
                 :key="item.id"
-                :href="item.url"
-                target="_blank"
-                rel="noopener noreferrer"
+                :to="portfolioStackTo(item.id)"
+                :aria-label="`View portfolio projects using ${item.name} (core stack)`"
                 class="rounded-lg border border-line border-t-2 border-t-accent bg-surface surface-elevated card-spotlight card-lift hover:bg-subtle p-4 sm:p-5 flex items-center gap-3.5"
                 @pointermove="onSpotlightMove"
                 @pointerleave="onSpotlightLeave"
@@ -721,7 +714,7 @@ const listSocialMedia = [
                 >
                   <NuxtImg
                     :src="item.logo"
-                    :alt="item.name"
+                    alt=""
                     width="32"
                     height="32"
                     loading="lazy"
@@ -742,7 +735,7 @@ const listSocialMedia = [
                     CORE
                   </div>
                 </div>
-              </a>
+              </NuxtLink>
             </div>
           </RevealOnScroll>
 
@@ -763,12 +756,11 @@ const listSocialMedia = [
                 </div>
 
                 <div class="lg:col-span-8 flex flex-wrap gap-2.5">
-                  <a
+                  <NuxtLink
                     v-for="item in group.items"
                     :key="item.id"
-                    :href="item.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    :to="portfolioStackTo(item.id)"
+                    :aria-label="`View portfolio projects using ${item.name}`"
                     class="min-h-11 px-3 py-2 rounded-md border border-line bg-surface hover:border-line-strong hover:bg-subtle transition-colors duration-200 inline-flex items-center gap-2 text-sm font-medium text-ink"
                   >
                     <span
@@ -777,7 +769,7 @@ const listSocialMedia = [
                     >
                       <NuxtImg
                         :src="item.logo"
-                        :alt="item.name"
+                        alt=""
                         width="16"
                         height="16"
                         loading="lazy"
@@ -785,7 +777,7 @@ const listSocialMedia = [
                       />
                     </span>
                     <span>{{ item.name }}</span>
-                  </a>
+                  </NuxtLink>
                 </div>
               </div>
             </RevealOnScroll>
@@ -839,7 +831,6 @@ const listSocialMedia = [
       </div>
     </section>
 
-    <ProjectDetailModal v-model:open="displayModal" :project="selectedDetail" />
     <ResumePreviewModal v-model:open="isResumeOpen" />
   </div>
 </template>

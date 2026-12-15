@@ -66,6 +66,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       routes: ["/", "/robots.txt"],
+      ignore: [/\?/],
     },
   },
   routeRules: {
