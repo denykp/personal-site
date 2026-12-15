@@ -65,10 +65,6 @@ useSeoMeta({
   twitterImage: () => projectOgImage.value,
 });
 
-useHead(() => ({
-  link: [{ rel: "canonical", href: `https://pamuji.id/portfolio/${currentId.value}` }],
-}));
-
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: () => [

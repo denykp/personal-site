@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from "vue-router";
 import useApiPublic from "~/composables/api/useApiPublic";
 import type { PortfolioData } from "~~/shared/types";
 
@@ -27,16 +28,6 @@ useSchemaOrg([
   }),
 ]);
 
-const route = useRoute();
-const router = useRouter();
-const routeStacks = Array.isArray(route.query.stack)
-  ? route.query.stack
-  : typeof route.query.stack === "string" ? [route.query.stack] : [];
-const filter = ref({
-  role: typeof route.query.role === "string" ? route.query.role : "All",
-  stacks: routeStacks.length ? routeStacks : ["All"],
-});
-
 const roleNames = ["Frontend", "Backend", "Fullstack", "Fullstack Desktop"];
 
 const { getListStack, getListPortfolio } = useApiPublic();
@@ -49,16 +40,130 @@ const [
 
 const listPortfolio = computed(() => dataPortfolio.value || []);
 
-const activeStacks = computed(() => {
-  return filter.value.stacks.filter((s) => s !== "All");
-});
-
 const stackNameMap = computed(() => {
   const map = new Map<string, string>();
   for (const stack of dataStack.value || []) {
     map.set(stack.id, stack.name);
   }
   return map;
+});
+
+const stackIdByLower = computed(() => {
+  const map = new Map<string, string>();
+  for (const stack of dataStack.value || []) {
+    map.set(stack.id.toLowerCase(), stack.id);
+  }
+  return map;
+});
+
+const route = useRoute();
+const router = useRouter();
+const nuxtApp = useNuxtApp();
+
+const isPortfolioRoute = () => route.path === "/portfolio" || route.path === "/portfolio/";
+
+const areStringArraysEqual = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
+const parseRole = (raw: LocationQueryValue | LocationQueryValue[] | undefined): string => {
+  const candidates = Array.isArray(raw) ? raw : [raw];
+  const first = candidates.find(
+    (item): item is string => typeof item === "string" && item.trim() !== ""
+  );
+  if (!first) return "All";
+  const normalized = first.trim().toLowerCase();
+  const matched = roleNames.find((role) => role.toLowerCase() === normalized);
+  return matched || "All";
+};
+
+const parseStacks = (raw: LocationQueryValue | LocationQueryValue[] | undefined): string[] => {
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : [];
+  const seen = new Set<string>();
+  const valid: string[] = [];
+
+  for (const item of list) {
+    if (typeof item !== "string") continue;
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.toLowerCase() === "all") continue;
+
+    let canonical = trimmed;
+    if (stackIdByLower.value.size > 0) {
+      const matched = stackIdByLower.value.get(trimmed.toLowerCase());
+      if (!matched) continue;
+      canonical = matched;
+    }
+
+    if (!seen.has(canonical)) {
+      seen.add(canonical);
+      valid.push(canonical);
+    }
+  }
+
+  return valid.length > 0 ? valid : ["All"];
+};
+
+const parseFilterQuery = (query: LocationQuery) => ({
+  role: parseRole(query.role),
+  stacks: parseStacks(query.stack),
+});
+
+const buildFilterQuery = (
+  currentQuery: LocationQuery,
+  state: { role: string; stacks: string[] }
+): LocationQueryRaw => {
+  const nextQuery: LocationQueryRaw = { ...currentQuery };
+  if (state.role === "All") {
+    delete nextQuery.role;
+  } else {
+    nextQuery.role = state.role;
+  }
+
+  delete nextQuery.stack;
+  const stacks = state.stacks.filter((item) => item !== "All");
+  const [firstStack] = stacks;
+  if (stacks.length === 1 && firstStack) {
+    nextQuery.stack = firstStack;
+  } else if (stacks.length > 1) {
+    nextQuery.stack = stacks;
+  }
+
+  return nextQuery;
+};
+
+const isFilterQueryInSync = (
+  currentQuery: LocationQuery,
+  state: { role: string; stacks: string[] }
+): boolean => {
+  const roleInSync =
+    state.role === "All"
+      ? currentQuery.role === undefined
+      : currentQuery.role === state.role;
+  if (!roleInSync) return false;
+
+  const stacks = state.stacks.filter((item) => item !== "All");
+  const [firstStack] = stacks;
+  if (stacks.length === 0) {
+    return currentQuery.stack === undefined;
+  }
+  if (stacks.length === 1 && firstStack) {
+    return currentQuery.stack === firstStack;
+  }
+  return (
+    Array.isArray(currentQuery.stack) &&
+    currentQuery.stack.every((item): item is string => typeof item === "string") &&
+    areStringArraysEqual(currentQuery.stack, stacks)
+  );
+};
+
+const filter = ref<{ role: string; stacks: string[] }>(
+  import.meta.server || nuxtApp.isHydrating
+    ? { role: "All", stacks: ["All"] }
+    : parseFilterQuery(route.query)
+);
+let previousStacks = [...filter.value.stacks];
+
+const activeStacks = computed(() => {
+  return filter.value.stacks.filter((s) => s !== "All");
 });
 
 const activeStackNames = computed(() => {
@@ -227,44 +332,65 @@ const resetFilters = () => {
   filter.value.stacks = ["All"];
 };
 
-watch(filter, (value) => {
-  const query = { ...route.query };
-  if (value.role === "All") delete query.role;
-  else query.role = value.role;
-  delete query.stack;
-  const stacks = value.stacks.filter((item) => item !== "All");
-  if (stacks.length === 1) query.stack = stacks[0];
-  else if (stacks.length > 1) query.stack = stacks;
-  router.replace({ query });
-}, { deep: true });
+const normalizeStacksSelection = (newVal: string[], prevVal: string[]): string[] => {
+  if (newVal.length === 0) {
+    return ["All"];
+  }
+  if (newVal.includes("All") && !prevVal.includes("All")) {
+    return ["All"];
+  }
+  if (newVal.includes("All") && newVal.length > 1) {
+    return newVal.filter((item) => item !== "All");
+  }
+  return newVal;
+};
 
-watch(() => route.query, (query) => {
-  filter.value.role = typeof query.role === "string" ? query.role : "All";
-  const stacks = Array.isArray(query.stack)
-    ? query.stack.filter((item): item is string => typeof item === "string")
-    : typeof query.stack === "string" ? [query.stack] : [];
-  filter.value.stacks = stacks.length ? stacks : ["All"];
-}, { deep: true });
+const applyRouteQueryToFilter = (query: LocationQuery) => {
+  const parsed = parseFilterQuery(query);
+  if (filter.value.role !== parsed.role) {
+    filter.value.role = parsed.role;
+  }
+  if (!areStringArraysEqual(filter.value.stacks, parsed.stacks)) {
+    previousStacks = [...parsed.stacks];
+    filter.value.stacks = parsed.stacks;
+  }
+};
+
+const syncFilterToRoute = () => {
+  if (!isPortfolioRoute()) return;
+  if (isFilterQueryInSync(route.query, filter.value)) return;
+  router.replace({ query: buildFilterQuery(route.query, filter.value) });
+};
+
+onMounted(() => {
+  if (!isPortfolioRoute()) return;
+  applyRouteQueryToFilter(route.query);
+  syncFilterToRoute();
+});
 
 watch(
-  () => filter.value.stacks,
-  (newVal, oldVal) => {
-    if (newVal.length === 0) {
-      filter.value.stacks = ["All"];
+  [() => filter.value.role, () => filter.value.stacks],
+  ([, newStacks]) => {
+    const normalized = normalizeStacksSelection(newStacks, previousStacks);
+    previousStacks = [...normalized];
+    if (!areStringArraysEqual(normalized, newStacks)) {
+      filter.value.stacks = normalized;
       return;
     }
-    if (newVal.includes("All") && !oldVal.includes("All")) {
-      filter.value.stacks = ["All"];
-      return;
-    }
-    if (newVal.includes("All") && newVal.length > 1) {
-      filter.value.stacks = newVal.filter((item) => item !== "All");
-    }
+    syncFilterToRoute();
   },
   { deep: true }
 );
 
-const projectDetailTo = (id: string) => ({ path: `/portfolio/${id}`, query: route.query });
+watch(
+  () => route.query,
+  (query) => {
+    if (!isPortfolioRoute()) return;
+    applyRouteQueryToFilter(query);
+    syncFilterToRoute();
+  },
+  { deep: true }
+);
 
 const selectUi = {
   content: "bg-surface border border-line-strong rounded-lg shadow-lg min-w-64 max-h-72",
@@ -485,14 +611,11 @@ const selectUi = {
       <article
         v-for="(item, index) in displayedPortfolio"
         :key="item.id"
-        class="rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden flex flex-col"
+        class="relative group rounded-xl border border-line bg-surface surface-elevated card-spotlight card-lift hover:border-accent overflow-hidden flex flex-col"
         @pointermove="onSpotlightMove"
         @pointerleave="onSpotlightLeave"
       >
-        <NuxtLink
-          :to="projectDetailTo(item.id)"
-          class="text-left group cursor-pointer flex flex-col grow"
-        >
+        <div class="flex flex-col grow">
           <div class="w-full px-5 py-2.5 border-b border-line bg-band flex items-center justify-between gap-2 font-mono text-xs text-muted">
             <span class="text-accent font-medium">{{ String(index + 1).padStart(2, "0") }}</span>
             <span>{{ item.project_type }} · {{ item.role }}</span>
@@ -501,7 +624,7 @@ const selectUi = {
           <div class="aspect-video w-full bg-subtle overflow-hidden border-b border-line">
             <NuxtImg
               :src="item.images[0] || '/images/no-image-placeholder.svg'"
-              :alt="item.name"
+              alt=""
               width="640"
               height="360"
               loading="lazy"
@@ -511,13 +634,18 @@ const selectUi = {
 
           <div class="p-6 pb-4 flex flex-col grow w-full">
             <h2 class="font-display text-lg sm:text-xl font-bold text-ink group-hover:text-accent transition-colors duration-200">
-              {{ item.name }}
+              <NuxtLink
+                :to="`/portfolio/${item.id}`"
+                class="after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:outline-hidden! focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent"
+              >
+                {{ item.name }}
+              </NuxtLink>
             </h2>
             <p class="text-sm sm:text-base leading-relaxed text-muted mt-2 line-clamp-2">
               {{ item.description }}
             </p>
           </div>
-        </NuxtLink>
+        </div>
 
         <div class="px-6 pb-5 pt-3 mt-auto border-t border-line flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -537,9 +665,9 @@ const selectUi = {
           </div>
 
           <div class="flex items-center gap-3 shrink-0">
-            <NuxtLink
-              :to="projectDetailTo(item.id)"
-              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover transition-colors duration-200 group"
+            <span
+              aria-hidden="true"
+              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-semibold text-accent group-hover:text-accent-hover transition-colors duration-200"
             >
               <span>Case study</span>
               <UIcon
@@ -547,17 +675,18 @@ const selectUi = {
                 class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </NuxtLink>
+            </span>
 
             <a
               v-if="item.url"
               :href="item.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="min-h-11 px-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink transition-colors duration-200"
+              :aria-label="`Visit ${item.name} live site (opens in new tab)`"
+              class="relative z-20 min-h-11 px-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink transition-colors duration-200"
             >
               <span>Live site</span>
-              <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
+              <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
         </div>
