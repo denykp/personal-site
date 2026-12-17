@@ -134,13 +134,42 @@ const nextProject = computed(() => {
   return projects.value[projectIndex.value + 1] || null;
 });
 
-const goBack = () => {
+const isMounted = ref(false);
+const canGoBack = ref(false);
+
+const hasSafeBackTarget = (): boolean => {
   const backTarget = router.options.history.state?.back;
-  if (
+  return (
     typeof backTarget === "string" &&
     backTarget.startsWith("/") &&
     !backTarget.startsWith("//")
-  ) {
+  );
+};
+
+const isPortfolioDetailRoute = () =>
+  route.path.startsWith("/portfolio/") && Boolean(route.params.id);
+
+const syncBackAvailability = () => {
+  if (!isMounted.value || !isPortfolioDetailRoute()) return;
+  canGoBack.value = hasSafeBackTarget();
+};
+
+const backButtonLabel = computed(() => (canGoBack.value ? "Back" : "All Projects"));
+
+onMounted(() => {
+  isMounted.value = true;
+  syncBackAvailability();
+});
+
+watch(
+  () => route.fullPath,
+  () => {
+    syncBackAvailability();
+  }
+);
+
+const goBack = () => {
+  if (hasSafeBackTarget()) {
     router.back();
     return;
   }
@@ -182,7 +211,7 @@ const goBack = () => {
               @click="goBack"
             >
               <UIcon name="heroicons:arrow-left-20-solid" class="w-4 h-4" aria-hidden="true" />
-              <span>Back</span>
+              <span>{{ backButtonLabel }}</span>
             </button>
 
             <a
